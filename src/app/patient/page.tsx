@@ -2,13 +2,14 @@
 "use client"
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShieldAlert, User, Phone, ClipboardList, MapPin } from "lucide-react";
+import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 export default function PatientDashboard() {
@@ -29,9 +30,16 @@ export default function PatientDashboard() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-8">
       <header className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="text-primary h-8 w-8" />
-          <h1 className="text-2xl font-bold font-headline">Patient Portal</h1>
+        <div className="flex items-center gap-4">
+          <Link href="/">
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+          </Link>
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="text-primary h-8 w-8" />
+            <h1 className="text-2xl font-bold font-headline">Citizen Portal</h1>
+          </div>
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
