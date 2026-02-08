@@ -35,7 +35,7 @@ export default function VolunteerDashboard() {
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <HeartPulse className="text-primary h-6 w-6" />
-            <span className="font-bold text-xl font-headline">MediSOS Volunteer</span>
+            <span className="font-bold text-xl font-headline">UERS Volunteer</span>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative">

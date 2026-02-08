@@ -39,7 +39,7 @@ export default function VolunteerLogin() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" type="email" placeholder="volunteer@medisos.org" required />
+                <Input id="email" type="email" placeholder="volunteer@uers.org" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>

@@ -151,7 +151,7 @@ export default function HospitalDashboard() {
                     <span className="text-green-300 font-bold">128 ACTIVE</span>
                   </div>
                 </div>
-                <p className="text-xs text-white/70 italic text-center">MediSOS Hospital Node v2.4.0</p>
+                <p className="text-xs text-white/70 italic text-center">UERS Hospital Node v2.4.0</p>
              </CardContent>
            </Card>
         </section>

@@ -1,4 +1,3 @@
-
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -12,8 +11,9 @@ export default function Home() {
           <div className="inline-flex items-center justify-center p-3 bg-primary rounded-2xl text-white mb-4">
             <ShieldAlert size={48} />
           </div>
-          <h1 className="text-5xl font-bold tracking-tight text-primary font-headline">MediSOS</h1>
-          <p className="text-xl text-muted-foreground">Choose your portal to begin</p>
+          <h1 className="text-5xl font-bold tracking-tight text-primary font-headline">UERS</h1>
+          <p className="text-xl text-muted-foreground">Unified Emergency Response System</p>
+          <p className="text-muted-foreground">Choose your portal to begin</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

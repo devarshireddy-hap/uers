@@ -3,7 +3,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'MediSOS - Emergency Response System',
+  title: 'UERS - Unified Emergency Response System',
   description: 'Instant emergency assistance connecting patients, volunteers, ambulances, and hospitals.',
 };
 
