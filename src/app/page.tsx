@@ -11,11 +11,11 @@ export default function Home() {
             <ShieldAlert size={40} />
           </div>
           <h1 className="text-4xl font-bold font-headline tracking-tight">UERS</h1>
-          <p className="text-muted-foreground text-lg">Unified Emergency Response System</p>
+          <p className="text-muted-foreground text-lg uppercase tracking-widest">Unified Emergency Response System</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Citizen Entry */}
+          {/* Citizen Entry - Patients Only */}
           <Link href="/patient" className="group">
             <div className="h-full p-8 bg-white rounded-2xl border-2 border-transparent hover:border-accent transition-all shadow-sm hover:shadow-md flex flex-col items-center gap-4">
               <div className="p-4 bg-orange-50 text-accent rounded-xl group-hover:scale-110 transition-transform">
@@ -28,7 +28,7 @@ export default function Home() {
             </div>
           </Link>
 
-          {/* Responder Entry */}
+          {/* Responder Entry - Volunteers & Ambulance */}
           <Link href="/responder" className="group">
             <div className="h-full p-8 bg-white rounded-2xl border-2 border-transparent hover:border-primary transition-all shadow-sm hover:shadow-md flex flex-col items-center gap-4">
               <div className="p-4 bg-blue-50 text-primary rounded-xl group-hover:scale-110 transition-transform">
@@ -36,20 +36,20 @@ export default function Home() {
               </div>
               <div className="space-y-1">
                 <h2 className="text-xl font-bold">Responder</h2>
-                <p className="text-xs text-muted-foreground">Dispatch & Volunteers</p>
+                <p className="text-xs text-muted-foreground">Ambulance & Volunteers</p>
               </div>
             </div>
           </Link>
 
-          {/* Hospital Entry */}
+          {/* Hospital Entry - Institutional Only */}
           <Link href="/hospital" className="group">
             <div className="h-full p-8 bg-white rounded-2xl border-2 border-transparent hover:border-slate-900 transition-all shadow-sm hover:shadow-md flex flex-col items-center gap-4">
               <div className="p-4 bg-slate-50 text-slate-900 rounded-xl group-hover:scale-110 transition-transform">
                 <Building2 size={32} />
               </div>
               <div className="space-y-1">
-                <h2 className="text-xl font-bold">Institution</h2>
-                <p className="text-xs text-muted-foreground">ER Dashboards</p>
+                <h2 className="text-xl font-bold">Institutional</h2>
+                <p className="text-xs text-muted-foreground">Hospital ER Portals</p>
               </div>
             </div>
           </Link>
