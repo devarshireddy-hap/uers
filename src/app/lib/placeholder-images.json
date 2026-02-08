@@ -12,6 +12,18 @@
       "description": "Hospital building or medical center",
       "imageUrl": "https://picsum.photos/seed/hospital-view/800/400",
       "imageHint": "hospital building"
+    },
+    {
+       "id": "emergency-app-hero",
+       "description": "Smartphone showing emergency app",
+       "imageUrl": "https://picsum.photos/seed/emergency-app/600/1000",
+       "imageHint": "emergency app"
+    },
+    {
+       "id": "ambulance-service",
+       "description": "Ambulance responding to emergency",
+       "imageUrl": "https://picsum.photos/seed/ambulance/800/600",
+       "imageHint": "ambulance service"
     }
   ]
 }
