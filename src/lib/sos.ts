@@ -1,20 +1,40 @@
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "./firebase";
 
-export type EmergencyType = "heart_attack" | "accident" | "fire" | "other";
+"use client"
 
-export async function triggerSOS(
+import { collection, addDoc, serverTimestamp, Firestore } from "firebase/firestore";
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
+
+export type EmergencyType = "heart_attack" | "accident" | "fire" | "breathing_difficulty" | "other";
+
+export function triggerSOS(
+  db: Firestore,
+  patientId: string,
   latitude: number,
   longitude: number,
-  emergencyType: EmergencyType
+  emergencyType: EmergencyType = "other"
 ) {
-  const docRef = await addDoc(collection(db, "sos_requests"), {
+  const data = {
+    patientId,
     latitude,
     longitude,
     emergencyType,
     status: "pending",
-    createdAt: serverTimestamp(),
-  });
+    createdAt: new Date().toISOString(),
+    assignedAmbulanceId: null,
+    hospitalId: "city-general-001", // Mock default for now
+  };
 
-  return docRef.id;
+  const emergenciesRef = collection(db, "emergencies");
+
+  addDoc(emergenciesRef, data)
+    .catch(async (serverError) => {
+      const permissionError = new FirestorePermissionError({
+        path: emergenciesRef.path,
+        operation: 'create',
+        requestResourceData: data,
+      } satisfies SecurityRuleContext);
+
+      errorEmitter.emit('permission-error', permissionError);
+    });
 }
