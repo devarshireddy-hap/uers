@@ -55,7 +55,7 @@ export default function AmbulanceDashboard() {
           </div>
           <span className="font-black text-xl font-headline tracking-tighter">Unit: {vehicleId}</span>
         </div>
-        <Badge status={activeCase.status} />
+        <Badge status={activeCase?.status} />
       </nav>
 
       <div className="flex-1 flex flex-col lg:flex-row">
@@ -164,10 +164,11 @@ export default function AmbulanceDashboard() {
   );
 }
 
-function Badge({ status }: { status: string }) {
+function Badge({ status }: { status?: string }) {
+  const safeStatus = status || "PENDING";
   return (
     <div className="px-4 py-1.5 bg-primary/20 text-primary rounded-full text-[10px] font-black uppercase tracking-widest border border-primary/30 animate-pulse">
-      {status.replace("-", " ")}
+      {safeStatus.replace("-", " ")}
     </div>
   );
 }
