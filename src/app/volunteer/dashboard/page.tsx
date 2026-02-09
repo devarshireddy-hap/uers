@@ -5,8 +5,7 @@ import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Bell, MapPin, User, HeartPulse, Clock, Loader2, FileText, Activity } from "lucide-react";
+import { Bell, MapPin, User, HeartPulse, Clock, Loader2, FileText, Activity, Navigation } from "lucide-react";
 import { useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
@@ -21,8 +20,6 @@ import {
 export default function VolunteerDashboard() {
   const db = useFirestore();
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
-  
-  // Track ambulance arrival status per emergency ID locally for demo
   const [ambulanceStatus, setAmbulanceStatus] = useState<Record<string, boolean>>({});
 
   const activeEmergenciesQuery = useMemoFirebase(() => {
@@ -60,6 +57,18 @@ export default function VolunteerDashboard() {
       longitude: 77.3910,
       status: "dispatched",
       createdAt: new Date().toISOString()
+    },
+    {
+      id: "demo-sos-3",
+      patientId: "user-789-demo",
+      patientName: "Anita Sharma",
+      patientAge: 62,
+      patientBlood: "A+",
+      patientGender: "Female",
+      latitude: 28.6542,
+      longitude: 77.2341,
+      status: "transporting",
+      createdAt: new Date().toISOString()
     }
   ];
 
@@ -88,94 +97,102 @@ export default function VolunteerDashboard() {
       </nav>
 
       <main className="max-w-5xl mx-auto p-6">
-        <header className="mb-8 flex justify-between items-end">
+        <header className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
           <div>
             <h1 className="text-3xl font-black font-headline uppercase tracking-tight">Nearby Emergencies</h1>
-            <p className="font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Real-time Responder View</p>
+            <p className="font-bold text-muted-foreground uppercase text-[10px] tracking-widest">Real-time Volunteer Responder View</p>
           </div>
-          <Badge variant="outline" className="font-black border-primary text-primary px-4 py-1 uppercase tracking-widest">
-            {displayEmergencies.length} Active Cases
+          <Badge variant="outline" className="font-black border-primary text-primary px-4 py-1 uppercase tracking-widest bg-white">
+            {displayEmergencies.length} Active Missions
           </Badge>
         </header>
 
-        <div className="grid grid-cols-1 gap-6">
+        <div className="grid grid-cols-1 gap-8">
           {loading && emergencies === null ? (
             <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
           ) : (
             displayEmergencies.map((emergency) => (
-              <Card key={emergency.id} className="border-none shadow-xl rounded-3xl overflow-hidden bg-white hover:shadow-2xl transition-shadow">
+              <Card key={emergency.id} className="border-none shadow-xl rounded-[32px] overflow-hidden bg-white hover:shadow-2xl transition-all duration-300">
                 <CardContent className="p-0">
-                  <div className="flex flex-col md:flex-row">
+                  <div className="flex flex-col lg:flex-row">
                     <div className="p-8 flex-1 space-y-6">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Emergency Status</p>
-                          <Badge variant="outline" className="text-[10px] font-black uppercase border-primary text-primary">Live Assignment</Badge>
+                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Incident Assignment</p>
+                          <Badge variant="outline" className="text-[10px] font-black uppercase border-red-500 text-red-600 bg-red-50">Immediate Action Required</Badge>
                         </div>
                         <div className="text-right">
                           <span className="text-[10px] font-black text-muted-foreground uppercase flex items-center gap-1 justify-end">
-                            <Clock className="h-3 w-3" /> Reported Recently
+                            <Clock className="h-3 w-3" /> Updated Now
                           </span>
                         </div>
                       </div>
 
-                      <Card className="bg-slate-900 text-white border-none rounded-2xl overflow-hidden shadow-lg">
-                        <CardContent className="p-6 space-y-4">
+                      <Card className="bg-slate-900 text-white border-none rounded-[24px] overflow-hidden shadow-xl">
+                        <CardContent className="p-8 space-y-6">
                            <div className="flex justify-between items-start">
-                             <div className="space-y-1">
-                               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Identification</p>
-                               <p className="text-3xl font-black">{emergency.patientName || "Rajesh Kumar"}</p>
-                               <div className="flex flex-wrap gap-2 pt-2">
-                                 <span className="bg-white/10 px-3 py-1 rounded-full text-[10px] font-black">
-                                   {emergency.patientAge || 28} YRS
+                             <div className="space-y-2">
+                               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Patient Identification</p>
+                               <p className="text-4xl font-black">{emergency.patientName}</p>
+                               <div className="flex flex-wrap gap-3 pt-3">
+                                 <span className="bg-white/10 px-4 py-1.5 rounded-full text-[10px] font-black uppercase border border-white/5 tracking-widest">
+                                   {emergency.patientAge} YRS
                                  </span>
-                                 <span className="bg-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase">
-                                   {emergency.patientGender || "Male"}
+                                 <span className="bg-white/10 px-4 py-1.5 rounded-full text-[10px] font-black uppercase border border-white/5 tracking-widest">
+                                   {emergency.patientGender}
                                  </span>
-                                 <span className="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
-                                   BLOOD: {emergency.patientBlood || "O+"}
+                                 <span className="bg-red-500 text-white px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-500/20">
+                                   BLOOD: {emergency.patientBlood}
                                  </span>
                                </div>
                              </div>
-                             <User className="h-8 w-8 text-slate-400" />
+                             <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
+                               <User className="h-10 w-10 text-slate-300" />
+                             </div>
                            </div>
-                           <div className="pt-2 flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
-                             <MapPin className="h-3 w-3 text-primary" /> Location Pin: Sector 18, Noida
+                           <div className="pt-4 flex items-center gap-3 text-[11px] font-black uppercase text-slate-400 border-t border-white/10">
+                             <MapPin className="h-4 w-4 text-primary" /> 
+                             <span>Live Location: Sector {Math.floor(Math.random() * 50) + 1}, North New Delhi</span>
                            </div>
                         </CardContent>
                       </Card>
 
-                      <div className="flex items-center justify-between bg-primary/5 p-4 rounded-2xl border border-primary/10">
-                         <div className="flex items-center gap-3">
-                           <Activity className={`h-5 w-5 ${ambulanceStatus[emergency.id] ? 'text-green-600' : 'text-orange-500 animate-pulse'}`} />
+                      <div className="flex flex-col sm:flex-row items-center justify-between bg-slate-50 p-6 rounded-[24px] border border-slate-200 gap-4">
+                         <div className="flex items-center gap-4 w-full sm:w-auto">
+                           <div className={`p-3 rounded-2xl ${ambulanceStatus[emergency.id] ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600 animate-pulse'}`}>
+                             <Navigation className="h-6 w-6" />
+                           </div>
                            <div>
-                             <p className="text-[10px] font-black uppercase text-slate-500">Ambulance Arrival Status</p>
-                             <p className="text-sm font-black uppercase">
+                             <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Dispatch Status</p>
+                             <p className={`text-sm font-black uppercase ${ambulanceStatus[emergency.id] ? 'text-green-600' : 'text-orange-600'}`}>
                                {ambulanceStatus[emergency.id] ? "Ambulance Reached" : "Ambulance Not Reached Yet"}
                              </p>
                            </div>
                          </div>
-                         <div className="flex items-center gap-3">
-                           <span className="text-[10px] font-black uppercase text-slate-400">{ambulanceStatus[emergency.id] ? 'Reached' : 'In Transit'}</span>
-                           <Switch 
-                            checked={ambulanceStatus[emergency.id] || false} 
-                            onCheckedChange={() => toggleAmbulanceStatus(emergency.id)}
-                            className="data-[state=checked]:bg-green-600"
-                           />
-                         </div>
+                         <Button 
+                           variant={ambulanceStatus[emergency.id] ? "secondary" : "outline"}
+                           onClick={() => toggleAmbulanceStatus(emergency.id)}
+                           className={`w-full sm:w-auto font-black uppercase text-[10px] tracking-widest h-12 px-6 rounded-xl border-2 transition-all active:scale-95 ${
+                             ambulanceStatus[emergency.id] 
+                               ? 'bg-green-600 text-white border-green-600 hover:bg-green-700' 
+                               : 'border-slate-300 hover:border-primary text-slate-600'
+                           }`}
+                         >
+                           {ambulanceStatus[emergency.id] ? "Reset Status" : "Mark as Reached"}
+                         </Button>
                       </div>
                     </div>
 
-                    <div className="bg-slate-100 p-6 md:w-72 flex flex-col justify-center gap-3 border-l">
-                      <Button className="h-14 w-full bg-primary hover:bg-primary/90 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-95">
-                        Respond Now
+                    <div className="bg-slate-100/50 p-8 lg:w-80 flex flex-col justify-center gap-4 border-t lg:border-t-0 lg:border-l border-slate-200">
+                      <Button className="h-16 w-full bg-primary hover:bg-primary/90 text-white rounded-[20px] font-black uppercase text-xs tracking-widest shadow-xl shadow-primary/20 transition-all active:scale-95">
+                        Accept Mission
                       </Button>
                       <Button 
                         variant="outline" 
-                        className="h-14 w-full border-2 border-slate-300 text-slate-900 hover:bg-white rounded-2xl font-black uppercase text-xs tracking-widest transition-all active:scale-95" 
+                        className="h-16 w-full border-2 border-slate-300 bg-white text-slate-900 hover:bg-slate-50 rounded-[20px] font-black uppercase text-xs tracking-widest transition-all active:scale-95" 
                         onClick={() => setSelectedPatientId(emergency.patientId)}
                       >
-                        View Full Report
+                        Full Medical Intel
                       </Button>
                     </div>
                   </div>
@@ -195,15 +212,15 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
   const { data: patient } = useDoc(patientId ? `users/${patientId}` : null);
   
   const dummyPatient = {
-    fullName: "Rajesh Kumar",
+    fullName: "Patient Profile",
     bloodGroup: "O+",
     age: 28,
     gender: "Male",
     allergies: "Penicillin, Peanuts",
     conditions: "Type 1 Diabetes, Mild Asthma. Patient is usually carrying an inhaler.",
     medicalReports: [
-      { id: '1', title: 'Cardiology 2024 Summary', date: '2024-01-10' },
-      { id: '2', title: 'Respiratory Assessment', date: '2023-11-05' }
+      { id: '1', title: 'Clinical Summary 2024', date: '2024-01-15' },
+      { id: '2', title: 'Radiology Assessment', date: '2023-11-22' }
     ]
   };
 
@@ -211,45 +228,47 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
 
   return (
     <Dialog open={!!patientId} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl border-none shadow-2xl rounded-3xl overflow-hidden p-0">
-        <DialogHeader className="p-6 bg-slate-900 text-white">
-          <DialogTitle className="text-2xl font-black font-headline uppercase tracking-tight">Clinical Responder Intel</DialogTitle>
-          <DialogDescription className="text-primary font-black uppercase tracking-tight text-xs">Priority Medical Records</DialogDescription>
+      <DialogContent className="max-w-2xl border-none shadow-3xl rounded-[32px] overflow-hidden p-0">
+        <DialogHeader className="p-8 bg-slate-900 text-white">
+          <DialogTitle className="text-3xl font-black font-headline uppercase tracking-tight">Clinical Intelligence</DialogTitle>
+          <DialogDescription className="text-primary font-black uppercase tracking-widest text-xs pt-1 opacity-90">Confidential Medical Record</DialogDescription>
         </DialogHeader>
         
-        <div className="p-6 space-y-6">
-          <div className="grid grid-cols-2 gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+        <div className="p-8 space-y-8">
+          <div className="grid grid-cols-2 gap-6 bg-slate-50 p-8 rounded-[24px] border border-slate-200 shadow-inner">
             <div className="col-span-2 space-y-1">
-              <p className="text-[10px] font-black uppercase text-slate-400">Patient Identity</p>
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Full Name</p>
               <p className="text-2xl font-black text-slate-900">{displayPatient.fullName}</p>
             </div>
-            <div className="pt-2">
-              <p className="text-[10px] font-black uppercase text-slate-400">Blood Group</p>
+            <div className="space-y-1">
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Blood Type</p>
               <p className="text-3xl font-black text-red-600">{displayPatient.bloodGroup}</p>
             </div>
-            <div className="pt-2">
-              <p className="text-[10px] font-black uppercase text-slate-400">Basic Vitals</p>
-              <p className="font-black text-slate-900">{displayPatient.age}Y | {displayPatient.gender || "Male"}</p>
+            <div className="space-y-1">
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Vitals</p>
+              <p className="font-black text-slate-900 text-lg">{displayPatient.age}Y | {displayPatient.gender || "Male"}</p>
             </div>
           </div>
 
-          <section className="space-y-2">
-            <h3 className="text-xs font-black uppercase tracking-widest border-b pb-1 text-slate-400">Chronic History</h3>
-            <p className="text-sm font-bold italic p-4 bg-red-50 border border-red-100 rounded-xl text-slate-800">
+          <section className="space-y-3">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 border-b border-slate-100 pb-2">Medical History</h3>
+            <p className="text-sm font-bold italic p-5 bg-blue-50/50 border border-blue-100 rounded-[20px] text-slate-800 leading-relaxed">
               {displayPatient.conditions}
             </p>
           </section>
 
-          <section className="space-y-2">
-            <h3 className="text-xs font-black uppercase tracking-widest border-b pb-1 text-slate-400">Clinical History Reports</h3>
-            <div className="space-y-2">
+          <section className="space-y-3">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 border-b border-slate-100 pb-2">Recent Reports</h3>
+            <div className="space-y-3">
               {(displayPatient.medicalReports || dummyPatient.medicalReports).map((report: any) => (
-                <div key={report.id} className="p-3 border rounded-xl bg-white flex justify-between items-center hover:bg-slate-50 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-4 w-4 text-primary" />
+                <div key={report.id} className="p-4 border border-slate-200 rounded-[20px] bg-white flex justify-between items-center hover:bg-slate-50 hover:border-primary/30 transition-all cursor-pointer">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 bg-slate-100 rounded-xl text-primary">
+                      <FileText className="h-5 w-5" />
+                    </div>
                     <div>
                       <p className="text-sm font-black text-slate-900">{report.title}</p>
-                      <p className="text-[10px] text-muted-foreground font-bold uppercase">{report.date}</p>
+                      <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">{report.date}</p>
                     </div>
                   </div>
                   <Button variant="ghost" size="sm" className="text-primary font-black uppercase text-[10px] tracking-widest hover:bg-primary/5">View PDF</Button>
@@ -258,11 +277,11 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
             </div>
           </section>
 
-          <div className="pt-4 flex gap-3">
-            <Button className="flex-1 h-14 bg-slate-900 hover:bg-slate-800 text-white font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95">
-              Download Clinical Summary
+          <div className="pt-4 flex flex-col sm:flex-row gap-4">
+            <Button className="flex-1 h-16 bg-slate-900 hover:bg-slate-800 text-white font-black uppercase tracking-widest rounded-[20px] shadow-xl transition-all active:scale-95">
+              Secure Download
             </Button>
-            <Button variant="outline" className="flex-1 h-14 border-2 border-slate-200 font-black uppercase tracking-widest rounded-xl transition-all active:scale-95" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" className="flex-1 h-16 border-2 border-slate-200 font-black uppercase tracking-widest rounded-[20px] transition-all active:scale-95" onClick={() => onOpenChange(false)}>
               Close Intelligence
             </Button>
           </div>
