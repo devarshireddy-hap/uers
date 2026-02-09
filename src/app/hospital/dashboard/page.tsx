@@ -243,4 +243,3 @@ function MedicalReportDialog({ patientId, onOpenChange }: { patientId: string | 
     </Dialog>
   );
 }
-

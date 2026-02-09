@@ -156,7 +156,7 @@ export default function VolunteerDashboard() {
                            </div>
                          </div>
                          <div className="flex items-center gap-3">
-                           <span className="text-[10px] font-black uppercase text-slate-400">{ambulanceStatus[emergency.id] ? 'Arrived' : 'In Transit'}</span>
+                           <span className="text-[10px] font-black uppercase text-slate-400">{ambulanceStatus[emergency.id] ? 'Reached' : 'In Transit'}</span>
                            <Switch 
                             checked={ambulanceStatus[emergency.id] || false} 
                             onCheckedChange={() => toggleAmbulanceStatus(emergency.id)}
@@ -271,4 +271,3 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
     </Dialog>
   );
 }
-
