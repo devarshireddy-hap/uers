@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Truck, Clock, Activity, ShieldAlert, Loader2, FileText, User, Heart } from "lucide-react";
+import { Truck, Clock, ShieldAlert, Loader2, FileText, User } from "lucide-react";
 import { useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
@@ -33,7 +33,6 @@ export default function HospitalDashboard() {
     {
       id: "SOS-1002",
       assignedAmbulanceId: "AMB-DL-9876",
-      emergencyType: "heart_attack",
       status: "transporting",
       patientId: "user-123-demo",
       createdAt: new Date().toISOString()
@@ -41,7 +40,6 @@ export default function HospitalDashboard() {
     {
       id: "SOS-1005",
       assignedAmbulanceId: "AMB-DL-4433",
-      emergencyType: "accident",
       status: "transporting",
       patientId: "user-demo-2",
       createdAt: new Date().toISOString()
@@ -49,7 +47,6 @@ export default function HospitalDashboard() {
     {
       id: "SOS-1009",
       assignedAmbulanceId: "AMB-DL-1122",
-      emergencyType: "fire",
       status: "dispatched",
       patientId: "user-demo-3",
       createdAt: new Date().toISOString()
@@ -64,7 +61,7 @@ export default function HospitalDashboard() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShieldAlert className="text-primary h-7 w-7" />
-            <h1 className="text-xl font-bold font-headline">ER Command: City General</h1>
+            <h1 className="text-xl font-bold font-headline">ER Command: AIIMS New Delhi</h1>
           </div>
           <div className="flex items-center gap-4">
              <div className="text-sm font-bold bg-green-50 text-green-700 px-3 py-1 rounded-full flex items-center gap-2 border border-green-200">
@@ -106,7 +103,6 @@ export default function HospitalDashboard() {
                 <TableHeader className="bg-slate-900">
                   <TableRow className="hover:bg-slate-900 border-none">
                     <TableHead className="text-slate-400 uppercase font-black text-[10px]">Ambulance ID</TableHead>
-                    <TableHead className="text-slate-400 uppercase font-black text-[10px]">Related Medical Emergency</TableHead>
                     <TableHead className="text-slate-400 uppercase font-black text-[10px]">Status</TableHead>
                     <TableHead className="text-slate-400 uppercase font-black text-[10px]">Arrival ETA</TableHead>
                     <TableHead className="text-right text-slate-400 uppercase font-black text-[10px]">Actions</TableHead>
@@ -116,12 +112,6 @@ export default function HospitalDashboard() {
                   {displayCases.map((c) => (
                     <TableRow key={c.id} className="hover:bg-blue-50/50 transition-colors">
                       <TableCell className="font-mono font-black text-primary text-sm">{c.assignedAmbulanceId || 'PENDING'}</TableCell>
-                      <TableCell>
-                        <div className="font-black text-slate-900 uppercase text-xs">
-                          {c.emergencyType?.replace("_", " ")}
-                        </div>
-                        <p className="text-[10px] text-muted-foreground uppercase">Case ID: {c.id.slice(0, 8)}</p>
-                      </TableCell>
                       <TableCell>
                         <Badge variant={c.status === 'transporting' ? 'destructive' : 'secondary'} className="animate-pulse px-3 py-1 text-[10px] font-black">
                           {c.status.toUpperCase()}
@@ -253,3 +243,4 @@ function MedicalReportDialog({ patientId, onOpenChange }: { patientId: string | 
     </Dialog>
   );
 }
+

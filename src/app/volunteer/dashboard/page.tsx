@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Bell, MapPin, User, HeartPulse, Clock, Loader2, FileText, Heart, Activity } from "lucide-react";
+import { Bell, MapPin, User, HeartPulse, Clock, Loader2, FileText, Activity } from "lucide-react";
 import { useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
@@ -44,7 +44,6 @@ export default function VolunteerDashboard() {
       patientAge: 28,
       patientBlood: "O+",
       patientGender: "Male",
-      emergencyType: "heart_attack",
       latitude: 28.6139,
       longitude: 77.2090,
       status: "pending",
@@ -57,7 +56,6 @@ export default function VolunteerDashboard() {
       patientAge: 45,
       patientBlood: "B-",
       patientGender: "Female",
-      emergencyType: "accident",
       latitude: 28.5355,
       longitude: 77.3910,
       status: "dispatched",
@@ -111,10 +109,8 @@ export default function VolunteerDashboard() {
                     <div className="p-8 flex-1 space-y-6">
                       <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Suspected Issue</p>
-                          <p className="text-lg font-black uppercase text-red-600">
-                            {emergency.emergencyType === 'heart_attack' ? 'Heart Related' : emergency.emergencyType?.replace("_", " ")}
-                          </p>
+                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Emergency Status</p>
+                          <Badge variant="outline" className="text-[10px] font-black uppercase border-primary text-primary">Live Assignment</Badge>
                         </div>
                         <div className="text-right">
                           <span className="text-[10px] font-black text-muted-foreground uppercase flex items-center gap-1 justify-end">
@@ -123,7 +119,6 @@ export default function VolunteerDashboard() {
                         </div>
                       </div>
 
-                      {/* Identification Card - Synchronized with Ambulance UI */}
                       <Card className="bg-slate-900 text-white border-none rounded-2xl overflow-hidden shadow-lg">
                         <CardContent className="p-6 space-y-4">
                            <div className="flex justify-between items-start">
@@ -145,7 +140,7 @@ export default function VolunteerDashboard() {
                              <User className="h-8 w-8 text-slate-400" />
                            </div>
                            <div className="pt-2 flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
-                             <MapPin className="h-3 w-3 text-primary" /> Location Pin: CP, Delhi
+                             <MapPin className="h-3 w-3 text-primary" /> Location Pin: Sector 18, Noida
                            </div>
                         </CardContent>
                       </Card>
@@ -156,7 +151,7 @@ export default function VolunteerDashboard() {
                            <div>
                              <p className="text-[10px] font-black uppercase text-slate-500">Ambulance Arrival Status</p>
                              <p className="text-sm font-black uppercase">
-                               {ambulanceStatus[emergency.id] ? "Ambulance Reached" : "Ambulance in Transit"}
+                               {ambulanceStatus[emergency.id] ? "Ambulance Reached" : "Ambulance Not Reached Yet"}
                              </p>
                            </div>
                          </div>
@@ -197,7 +192,7 @@ export default function VolunteerDashboard() {
 }
 
 function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | null, onOpenChange: (open: boolean) => void }) {
-  const { data: patient, loading } = useDoc(patientId ? `users/${patientId}` : null);
+  const { data: patient } = useDoc(patientId ? `users/${patientId}` : null);
   
   const dummyPatient = {
     fullName: "Rajesh Kumar",
@@ -276,3 +271,4 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
     </Dialog>
   );
 }
+

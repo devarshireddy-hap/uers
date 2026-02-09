@@ -1,10 +1,9 @@
 
 "use client"
 
-import { useState } from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation, Building2, User, ChevronRight, AlertCircle, Info, Loader2, Activity, Clock, Heart } from "lucide-react";
+import { MapPin, Navigation, Building2, User, Activity, Clock } from "lucide-react";
 import { useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, limit } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
@@ -23,7 +22,7 @@ export default function AmbulanceDashboard() {
     );
   }, [db, vehicleId]);
 
-  const { data: emergencies, loading } = useCollection(activeEmergencyQuery);
+  const { data: emergencies } = useCollection(activeEmergencyQuery);
   
   const dummyCase = {
     id: "case-99881",
@@ -32,7 +31,6 @@ export default function AmbulanceDashboard() {
     patientBlood: "O+",
     patientGender: "Male",
     status: "transporting",
-    emergencyType: "heart_attack",
     latitude: 28.6139,
     longitude: 77.2090,
     patientName: "Rajesh Kumar",
@@ -61,17 +59,16 @@ export default function AmbulanceDashboard() {
       </nav>
 
       <div className="flex-1 flex flex-col lg:flex-row">
-        {/* Navigation Map View - Indian Context */}
+        {/* Navigation Map View - India Focus */}
         <div className="flex-1 relative bg-slate-200 overflow-hidden">
           <img 
-            src="https://picsum.photos/seed/india-map/1200/800" 
-            alt="Regional Map" 
+            src="https://picsum.photos/seed/delhi-map-7/1200/800" 
+            alt="Real-time Indian City Map" 
             className="w-full h-full object-cover opacity-90 grayscale-[0.2]"
-            data-ai-hint="india city map"
+            data-ai-hint="India Delhi map"
           />
           <div className="absolute inset-0 bg-blue-900/10 pointer-events-none"></div>
           
-          {/* Navigation Overlay */}
           <div className="absolute top-6 left-6 p-6 bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/20 max-w-sm">
              <div className="flex items-center gap-3 mb-4">
                 <div className="p-2 bg-red-100 text-red-600 rounded-full animate-pulse">
@@ -128,9 +125,9 @@ export default function AmbulanceDashboard() {
                   </div>
                   
                   <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Diagnosed Context</p>
-                    <p className="text-lg font-black uppercase text-red-400">
-                      {activeCase.emergencyType === 'heart_attack' ? 'Heart Related' : activeCase.emergencyType?.replace("_", " ")}
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Address Details</p>
+                    <p className="text-sm font-bold uppercase text-primary">
+                      {activeCase.locationName}
                     </p>
                   </div>
                </CardContent>
@@ -172,3 +169,4 @@ function Badge({ status }: { status?: string }) {
     </div>
   );
 }
+

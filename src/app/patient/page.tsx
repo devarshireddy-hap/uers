@@ -7,19 +7,18 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2, Plus, HeartPulse, Activity, Zap, Info } from "lucide-react";
+import { ShieldAlert, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2, Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from '@/firebase';
-import { triggerSOS, type EmergencyType } from '@/lib/sos';
+import { triggerSOS } from '@/lib/sos';
 
 export default function PatientDashboard() {
   const db = useFirestore();
   const router = useRouter();
   const [isSOSActive, setIsSOSActive] = useState(false);
-  const [showSOSOptions, setShowSOSOptions] = useState(false);
   const [patientId] = useState("user-123-demo");
   const [autoShare, setAutoShare] = useState(true);
   const [address, setAddress] = useState("123 Manhattan Ave, NY 10001");
@@ -38,12 +37,8 @@ export default function PatientDashboard() {
   ]);
 
   const handleSOSClick = () => {
-    setShowSOSOptions(true);
-  };
-
-  const handleSOSFinal = (type: EmergencyType) => {
     setIsSOSActive(true);
-    triggerSOS(db, patientId, 40.7128, -74.0060, type);
+    triggerSOS(db, patientId, 28.6139, 77.2090, 'other');
     
     toast({
       title: "SOS ALERT SENT",
@@ -55,7 +50,7 @@ export default function PatientDashboard() {
     audio.play().catch(() => {});
 
     setTimeout(() => {
-      router.push(`/patient/guidance?type=${type}`);
+      router.push(`/patient/guidance?type=other`);
     }, 1500);
   };
 
@@ -116,33 +111,19 @@ export default function PatientDashboard() {
         </div>
       </header>
 
-      {!showSOSOptions ? (
-        <div className="flex flex-col items-center justify-center py-6">
-          <button 
-            onClick={handleSOSClick}
-            disabled={isSOSActive}
-            className={`relative w-48 h-48 rounded-full flex flex-col items-center justify-center transition-all duration-300 shadow-2xl ${
-              isSOSActive ? 'bg-red-600 scale-95 opacity-50 cursor-not-allowed' : 'bg-accent hover:bg-orange-600 active:scale-90 animate-pulse-orange'
-            }`}
-          >
-            <ShieldAlert className="w-16 h-16 text-white mb-2" />
-            <span className="text-white text-2xl font-bold tracking-widest">SOS</span>
-            <p className="text-white/80 text-xs mt-1 px-4 text-center uppercase">Emergency Only</p>
-          </button>
-        </div>
-      ) : (
-        <div className="py-6 space-y-4">
-          <h2 className="text-center text-xl font-black uppercase tracking-tight text-red-600">Select Emergency Type</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <SOSOptionButton icon={<HeartPulse className="h-6 w-6"/>} label="Heart" onClick={() => handleSOSFinal('heart_attack')} />
-            <SOSOptionButton icon={<Activity className="h-6 w-6"/>} label="Accident" onClick={() => handleSOSFinal('accident')} />
-            <SOSOptionButton icon={<Zap className="h-6 w-6"/>} label="Respiratory" onClick={() => handleSOSFinal('breathing_difficulty')} />
-            <SOSOptionButton icon={<Info className="h-6 w-6"/>} label="Fire" onClick={() => handleSOSFinal('fire')} />
-            <SOSOptionButton icon={<ShieldAlert className="h-6 w-6"/>} label="Other" onClick={() => handleSOSFinal('other')} />
-            <Button variant="ghost" onClick={() => setShowSOSOptions(false)} className="h-16 font-bold uppercase text-xs">Cancel</Button>
-          </div>
-        </div>
-      )}
+      <div className="flex flex-col items-center justify-center py-6">
+        <button 
+          onClick={handleSOSClick}
+          disabled={isSOSActive}
+          className={`relative w-48 h-48 rounded-full flex flex-col items-center justify-center transition-all duration-300 shadow-2xl ${
+            isSOSActive ? 'bg-red-600 scale-95 opacity-50 cursor-not-allowed' : 'bg-accent hover:bg-orange-600 active:scale-90 animate-pulse-orange'
+          }`}
+        >
+          <ShieldAlert className="w-16 h-16 text-white mb-2" />
+          <span className="text-white text-2xl font-bold tracking-widest">SOS</span>
+          <p className="text-white/80 text-xs mt-1 px-4 text-center uppercase">Emergency Only</p>
+        </button>
+      </div>
 
       <Tabs defaultValue="medical" className="w-full">
         <TabsList className="grid w-full grid-cols-4 rounded-xl">
@@ -295,15 +276,3 @@ export default function PatientDashboard() {
   );
 }
 
-function SOSOptionButton({ icon, label, onClick }: { icon: React.ReactNode, label: string, onClick: () => void }) {
-  return (
-    <Button 
-      variant="outline" 
-      onClick={onClick} 
-      className="h-24 flex flex-col gap-2 border-2 hover:border-primary hover:bg-primary/5 group"
-    >
-      <div className="group-hover:scale-110 transition-transform">{icon}</div>
-      <span className="text-[10px] font-black uppercase tracking-widest">{label}</span>
-    </Button>
-  );
-}
