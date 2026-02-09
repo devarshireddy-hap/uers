@@ -3,21 +3,25 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2, Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from '@/firebase';
 import { triggerSOS } from '@/lib/sos';
 
 export default function PatientDashboard() {
   const db = useFirestore();
+  const router = useRouter();
   const [isSOSActive, setIsSOSActive] = useState(false);
-  const [patientId] = useState("user-123-demo"); // Demo ID
+  const [patientId] = useState("user-123-demo");
+  const [autoShare, setAutoShare] = useState(true);
+  const [address, setAddress] = useState("123 Manhattan Ave, NY 10001");
   
   const [reports, setReports] = useState([
     { id: '1', title: 'Cardiology Assessment', date: '2024-02-15', type: 'Clinical' },
@@ -27,17 +31,21 @@ export default function PatientDashboard() {
 
   const handleSOS = () => {
     setIsSOSActive(true);
-    // Real Firestore trigger
     triggerSOS(db, patientId, 40.7128, -74.0060, "heart_attack");
     
     toast({
       title: "SOS ALERT SENT",
-      description: "Dispatch teams and emergency contacts notified with your location.",
+      description: "Dispatch teams notified. Redirecting to first aid guidance...",
       variant: "destructive",
     });
     
+    // Play sound then redirect
     const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
     audio.play().catch(() => {});
+
+    setTimeout(() => {
+      router.push('/patient/guidance');
+    }, 1500);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,12 +108,6 @@ export default function PatientDashboard() {
           <span className="text-white text-2xl font-bold tracking-widest">SOS</span>
           <p className="text-white/80 text-xs mt-1 px-4 text-center uppercase">Emergency Only</p>
         </button>
-        {isSOSActive && (
-          <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-center animate-bounce">
-            <p className="text-red-600 font-bold">EMERGENCY ACTIVE</p>
-            <p className="text-xs text-red-500">Ambulance assigned: AMB-NYC-405</p>
-          </div>
-        )}
       </div>
 
       <Tabs defaultValue="medical" className="w-full">
@@ -148,9 +150,6 @@ export default function PatientDashboard() {
                 </div>
               </div>
             </CardContent>
-            <CardFooter>
-              <Button className="w-full bg-primary" disabled>Update Profile (Verified)</Button>
-            </CardFooter>
           </Card>
         </TabsContent>
 
@@ -193,8 +192,14 @@ export default function PatientDashboard() {
 
         <TabsContent value="contacts">
           <Card>
-            <CardHeader>
-              <CardTitle className="font-headline">Emergency Contacts</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="font-headline">Emergency Contacts</CardTitle>
+                <CardDescription>People we notify when SOS is pressed.</CardDescription>
+              </div>
+              <Button size="sm" variant="outline" className="gap-2">
+                <Plus className="h-4 w-4" /> Add Contact
+              </Button>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="p-4 rounded-lg border bg-blue-50/50 flex justify-between items-center">
@@ -222,17 +227,24 @@ export default function PatientDashboard() {
             <CardHeader>
               <CardTitle className="font-headline">Security & Location</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
                 <div className="space-y-1">
-                  <p className="font-semibold">Auto-Share Location</p>
-                  <p className="text-xs text-muted-foreground italic">Always active for SOS events.</p>
+                  <p className="font-semibold">Auto-Share Location on SOS</p>
+                  <p className="text-xs text-muted-foreground italic">Required for accurate dispatching.</p>
                 </div>
-                <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse"></div>
+                <Switch 
+                  checked={autoShare} 
+                  onCheckedChange={setAutoShare}
+                />
               </div>
               <div className="space-y-2">
                 <Label>Registered Home Address</Label>
-                <Input readOnly value="123 Manhattan Ave, NY 10001" className="bg-muted" />
+                <Input 
+                  value={address} 
+                  onChange={(e) => setAddress(e.target.value)} 
+                  placeholder="Enter your home address"
+                />
               </div>
             </CardContent>
           </Card>

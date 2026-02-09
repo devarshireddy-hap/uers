@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Truck, Clock, Activity, ShieldAlert, Loader2, FileText, User, Heart } from "lucide-react";
 import { useFirestore, useCollection, useDoc } from "@/firebase";
-import { collection, query, where, orderBy, limit } from "firebase/firestore";
+import { collection, query, where, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -29,7 +29,6 @@ export default function HospitalDashboard() {
 
   const { data: incomingCases, loading } = useCollection(incomingQuery);
 
-  // Dummy data for when DB is empty
   const dummyIncoming = [
     {
       id: "SOS-1002",
@@ -37,14 +36,6 @@ export default function HospitalDashboard() {
       emergencyType: "heart_attack",
       status: "transporting",
       patientId: "user-123-demo",
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: "SOS-1005",
-      assignedAmbulanceId: "AMB-NYC-902",
-      emergencyType: "breathing_difficulty",
-      status: "dispatched",
-      patientId: "user-456-demo",
       createdAt: new Date().toISOString()
     }
   ];
@@ -64,13 +55,12 @@ export default function HospitalDashboard() {
                 <span className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></span>
                 System Live
              </div>
-             <Button variant="outline" size="sm">Settings</Button>
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto p-6 space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <SummaryCard 
             title="Incoming Units" 
             value={displayCases.length.toString()} 
@@ -84,20 +74,6 @@ export default function HospitalDashboard() {
             icon={<Clock className="h-6 w-6" />} 
             color="text-orange-500"
             description="Fleet estimation"
-          />
-          <SummaryCard 
-            title="Heart Cases" 
-            value={displayCases.filter(c => c.emergencyType === 'heart_attack').length.toString()} 
-            icon={<Heart className="h-6 w-6" />} 
-            color="text-red-500"
-            description="Cardiac priority"
-          />
-          <SummaryCard 
-            title="Resp. Cases" 
-            value={displayCases.filter(c => c.emergencyType === 'breathing_difficulty').length.toString()} 
-            icon={<Activity className="h-6 w-6" />} 
-            color="text-blue-500"
-            description="Lungs priority"
           />
         </div>
 
@@ -126,9 +102,7 @@ export default function HospitalDashboard() {
                       <TableCell className="font-mono font-black text-primary text-sm">{c.assignedAmbulanceId || 'PENDING'}</TableCell>
                       <TableCell>
                         <div className="font-black text-slate-900 uppercase text-xs">
-                          {c.emergencyType === 'heart_attack' ? 'HEART (CARDIAC)' : 
-                           c.emergencyType === 'breathing_difficulty' ? 'LUNGS (RESPIRATORY)' : 
-                           c.emergencyType === 'accident' ? 'ACCIDENT (TRAUMA)' : 'UNKNOWN CONDITION'}
+                          {c.emergencyType?.replace("_", " ")}
                         </div>
                         <p className="text-[10px] text-muted-foreground uppercase">Case ID: {c.id.slice(0, 8)}</p>
                       </TableCell>
@@ -160,54 +134,26 @@ export default function HospitalDashboard() {
           </Card>
         </section>
 
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-           <Card>
-             <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-headline flex justify-between items-center">
-                   Recent Emergency Cases
-                   <Badge variant="outline" className="text-[10px]">LAST 24H</Badge>
-                </CardTitle>
+        <section>
+          <Card className="bg-primary text-white border-none shadow-2xl">
+             <CardHeader>
+               <CardTitle className="text-lg font-headline uppercase tracking-widest">Recent Emergency Cases</CardTitle>
              </CardHeader>
              <CardContent className="space-y-4 pt-4">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="flex items-center justify-between p-3 border rounded-lg bg-muted/20">
+                  <div key={i} className="flex items-center justify-between p-3 border rounded-lg bg-white/10">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-white rounded-full"><User className="h-4 w-4 text-slate-400" /></div>
+                      <div className="p-2 bg-white/20 rounded-full"><User className="h-4 w-4" /></div>
                       <div>
-                        <p className="text-xs font-bold">Case #DEMO-{i}0{i}</p>
-                        <p className="text-[10px] text-muted-foreground uppercase">Handover Complete • 2h ago</p>
+                        <p className="text-xs font-bold text-white">Case #DEMO-{i}0{i}</p>
+                        <p className="text-[10px] text-white/50 uppercase">Handover Complete • {i}h ago</p>
                       </div>
                     </div>
-                    <Badge variant="outline" className="text-[10px] uppercase">Closed</Badge>
+                    <Badge variant="outline" className="text-[10px] text-white border-white/20 uppercase">Closed</Badge>
                   </div>
                 ))}
              </CardContent>
-           </Card>
-
-           <Card className="bg-primary text-white border-none shadow-2xl">
-             <CardHeader>
-               <CardTitle className="text-lg font-headline uppercase tracking-widest">ER Status Intel</CardTitle>
-             </CardHeader>
-             <CardContent className="space-y-6">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 bg-white/10 rounded-xl space-y-1">
-                    <p className="text-[10px] font-bold text-white/50 uppercase">Ventilation</p>
-                    <p className="text-xl font-black">4 AVAIL</p>
-                  </div>
-                  <div className="p-4 bg-white/10 rounded-xl space-y-1">
-                    <p className="text-[10px] font-bold text-white/50 uppercase">On-Call Team</p>
-                    <p className="text-xl font-black">12 ACTIVE</p>
-                  </div>
-                </div>
-                <div className="p-4 bg-white/5 border border-white/10 rounded-xl flex items-center gap-4">
-                   <Activity className="h-8 w-8 text-green-400" />
-                   <div>
-                     <p className="text-sm font-bold">System Integrity</p>
-                     <p className="text-[10px] text-white/40 uppercase tracking-widest">Encrypted Institutional Node Active</p>
-                   </div>
-                </div>
-             </CardContent>
-           </Card>
+          </Card>
         </section>
       </main>
 
@@ -234,14 +180,14 @@ function SummaryCard({ title, value, icon, color, description }: { title: string
 }
 
 function MedicalReportDialog({ patientId, onOpenChange }: { patientId: string | null, onOpenChange: (open: boolean) => void }) {
-  const { data: patient, loading } = useDoc(patientId ? `users/${patientId}` : null);
+  const { data: patient } = useDoc(patientId ? `users/${patientId}` : null);
   
   const dummyPatient = {
     fullName: "John Doe",
     bloodGroup: "O+",
     age: 28,
     allergies: "Penicillin, Peanuts",
-    conditions: "Type 1 Diabetes, Mild Asthma. Patient is usually carrying an inhaler.",
+    conditions: "Type 1 Diabetes, Mild Asthma. Responds well to standard inhalers.",
   };
 
   const displayPatient = patient || dummyPatient;
@@ -281,12 +227,9 @@ function MedicalReportDialog({ patientId, onOpenChange }: { patientId: string | 
             </div>
           </section>
 
-          <div className="grid grid-cols-2 gap-3 pt-4 border-t">
-            <Button variant="outline" className="w-full h-12 font-black uppercase tracking-tight text-[10px] border-primary text-primary">
-              <FileText className="h-3 w-3 mr-2" /> Recent Lab Results
-            </Button>
-            <Button variant="outline" className="w-full h-12 font-black uppercase tracking-tight text-[10px] border-primary text-primary">
-              <Activity className="h-3 w-3 mr-2" /> Medication List
+          <div className="pt-4 border-t">
+            <Button variant="outline" className="w-full h-14 font-black uppercase tracking-widest border-primary text-primary hover:bg-primary hover:text-white">
+              <FileText className="h-4 w-4 mr-2" /> Recent Medical Reports
             </Button>
           </div>
         </div>

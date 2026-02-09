@@ -25,7 +25,6 @@ export default function AmbulanceDashboard() {
 
   const { data: emergencies, loading } = useCollection(activeEmergencyQuery);
   
-  // Dummy case if DB is empty
   const dummyCase = {
     id: "case-99881",
     patientId: "user-123-demo",
@@ -58,21 +57,11 @@ export default function AmbulanceDashboard() {
           />
           <div className="absolute inset-0 bg-blue-500/5 pointer-events-none"></div>
           
-          {/* Mock Path */}
-          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M 10 90 L 50 50 L 90 10" stroke="hsl(var(--primary))" strokeWidth="2" fill="none" strokeDasharray="5,5" className="animate-[dash_2s_linear_infinite]" />
-          </svg>
-
-          {/* Current ETA Overlay */}
           <div className="absolute top-6 left-6 p-4 bg-white/90 backdrop-blur rounded-2xl shadow-xl border border-primary/20 space-y-1">
              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Estimated Arrival</p>
              <p className="text-4xl font-black text-primary">04:22</p>
-             <p className="text-xs font-bold text-green-600 flex items-center gap-1">
-               <Navigation className="h-3 w-3" /> Clear Path - Broadway
-             </p>
           </div>
 
-          {/* Destination Marker */}
           <div className="absolute bottom-[10%] right-[10%] p-3 bg-white rounded-full shadow-2xl border-4 border-primary animate-pulse">
             <Building2 className="h-8 w-8 text-primary" />
           </div>
@@ -92,10 +81,6 @@ export default function AmbulanceDashboard() {
                     <p className="text-xs font-bold text-muted-foreground uppercase">Patient ID</p>
                     <p className="font-bold">{activeCase.patientId}</p>
                   </div>
-                  <div className="p-2 bg-white rounded border flex items-center justify-between">
-                    <span className="text-xs font-bold">O+ Blood Type</span>
-                    <Activity className="h-4 w-4 text-red-500" />
-                  </div>
                </CardContent>
              </Card>
           </section>
@@ -108,19 +93,18 @@ export default function AmbulanceDashboard() {
                   <Building2 className="h-5 w-5 text-primary" />
                   <div>
                     <p className="text-sm font-bold">City General Hospital</p>
-                    <p className="text-[10px] text-muted-foreground italic tracking-tight">3.1km via East Bypass</p>
+                    <p className="text-[10px] text-muted-foreground italic tracking-tight">3.1km away</p>
                   </div>
                 </div>
                 <div className="p-3 bg-green-50 rounded-lg text-xs text-green-700 font-bold border border-green-200">
-                  TRAUMA UNIT ALERTED & STANDING BY
+                  TRAUMA UNIT ALERTED
                 </div>
-                <Button className="w-full h-12 bg-primary font-bold">Open Patient Full History</Button>
+                <Button className="w-full h-12 bg-primary font-bold">Open Patient History</Button>
               </CardContent>
             </Card>
           </section>
 
           <div className="pt-10 flex flex-col gap-2">
-             <Button variant="outline" className="h-14 font-bold uppercase tracking-widest border-red-500 text-red-600">Cancel Mission</Button>
              <Button className="h-14 bg-slate-900 font-bold uppercase tracking-widest">Mark as Completed</Button>
           </div>
         </div>

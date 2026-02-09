@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Bell, MapPin, User, HeartPulse, Clock, ChevronRight, Loader2, FileText, ShieldAlert, Heart, Phone } from "lucide-react";
+import { Bell, MapPin, User, HeartPulse, Clock, ChevronRight, Loader2, FileText, ShieldAlert, Heart, Phone, CheckCircle2, XCircle } from "lucide-react";
 import { useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
@@ -20,6 +20,7 @@ import {
 export default function VolunteerDashboard() {
   const db = useFirestore();
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
+  const [ambulanceStatus, setAmbulanceStatus] = useState<Record<string, 'reached' | 'waiting' | null>>({});
 
   const activeEmergenciesQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -32,7 +33,6 @@ export default function VolunteerDashboard() {
 
   const { data: emergencies, loading } = useCollection(activeEmergenciesQuery);
 
-  // Mock data for when DB is empty for demo purposes
   const dummyEmergencies = [
     {
       id: "demo-sos-1",
@@ -42,19 +42,14 @@ export default function VolunteerDashboard() {
       longitude: -74.0060,
       status: "pending",
       createdAt: new Date().toISOString()
-    },
-    {
-      id: "demo-sos-2",
-      patientId: "user-456-demo",
-      emergencyType: "breathing_difficulty",
-      latitude: 40.7130,
-      longitude: -74.0070,
-      status: "pending",
-      createdAt: new Date().toISOString()
     }
   ];
 
   const displayEmergencies = (emergencies && emergencies.length > 0) ? emergencies : dummyEmergencies;
+
+  const updateAmbulanceStatus = (id: string, status: 'reached' | 'waiting') => {
+    setAmbulanceStatus(prev => ({ ...prev, [id]: status }));
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -62,7 +57,7 @@ export default function VolunteerDashboard() {
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <HeartPulse className="text-primary h-6 w-6" />
-            <span className="font-bold text-xl font-headline">Volunteer Hub</span>
+            <span className="font-bold text-xl font-headline">Certified Medical Help</span>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative p-2 rounded-full hover:bg-muted cursor-pointer">
@@ -76,12 +71,12 @@ export default function VolunteerDashboard() {
 
       <main className="max-w-5xl mx-auto p-6">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold font-headline">Immediate Actions</h1>
-          <p className="text-muted-foreground">Nearby emergencies requiring first-aid or assistance.</p>
+          <h1 className="text-3xl font-bold font-headline">Live Emergencies</h1>
+          <p className="text-muted-foreground">Certified responders needed at these locations.</p>
         </header>
 
         <div className="space-y-4">
-          {loading ? (
+          {loading && displayEmergencies.length === 0 ? (
             <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
           ) : (
             displayEmergencies.map((emergency) => (
@@ -94,7 +89,7 @@ export default function VolunteerDashboard() {
                           {emergency.emergencyType?.replace("_", " ") || "URGENT"}
                         </Badge>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Clock className="h-3 w-3" /> Reported Just Now
+                          <Clock className="h-3 w-3" /> Just Now
                         </span>
                       </div>
                       
@@ -106,33 +101,36 @@ export default function VolunteerDashboard() {
                             <p className="text-sm font-bold">Broadway & 42nd St</p>
                           </div>
                         </div>
-                        <div className="flex gap-2 items-start">
-                          <ShieldAlert className="h-4 w-4 text-red-500 mt-1 shrink-0" />
-                          <div>
-                            <p className="text-xs font-bold uppercase text-muted-foreground">Situation</p>
-                            <p className="text-sm font-bold capitalize">{emergency.emergencyType?.replace("_", " ")}</p>
-                          </div>
-                        </div>
                       </div>
                     </div>
                     
-                    <div className="flex flex-col gap-2 w-full md:w-48">
+                    <div className="flex flex-col gap-2 w-full md:w-56">
                       <Button className="w-full bg-primary font-bold">Respond Now</Button>
                       <Button variant="outline" className="w-full text-primary border-primary font-bold" onClick={() => setSelectedPatientId(emergency.patientId)}>
                         View Full Report
                       </Button>
+                      <div className="grid grid-cols-2 gap-2 mt-2">
+                        <Button 
+                          variant={ambulanceStatus[emergency.id] === 'reached' ? 'default' : 'outline'} 
+                          className="text-[10px] h-9 gap-1"
+                          onClick={() => updateAmbulanceStatus(emergency.id, 'reached')}
+                        >
+                          <CheckCircle2 className="h-3 w-3" /> Reached
+                        </Button>
+                        <Button 
+                          variant={ambulanceStatus[emergency.id] === 'waiting' ? 'destructive' : 'outline'} 
+                          className="text-[10px] h-9 gap-1"
+                          onClick={() => updateAmbulanceStatus(emergency.id, 'waiting')}
+                        >
+                          <XCircle className="h-3 w-3" /> Waiting
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </CardContent>
               </Card>
             ))
           )}
-        </div>
-
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-           <StatCard title="Total Assists" value="14" description="Life-saving interventions" icon={<HeartPulse className="h-5 w-5" />} />
-           <StatCard title="Rank" value="Gold" description="Certified Responder" icon={<Heart className="h-5 w-5 fill-primary" />} />
-           <StatCard title="Lives Saved" value="5" description="Direct impact" icon={<User className="h-5 w-5" />} />
         </div>
       </main>
 
@@ -141,34 +139,18 @@ export default function VolunteerDashboard() {
   );
 }
 
-function StatCard({ title, value, description, icon }: { title: string, value: string, description: string, icon: React.ReactNode }) {
-  return (
-    <Card className="bg-white">
-      <CardContent className="p-6 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-bold text-muted-foreground uppercase">{title}</p>
-          <p className="text-2xl font-black">{value}</p>
-          <p className="text-[10px] italic text-muted-foreground">{description}</p>
-        </div>
-        <div className="p-3 bg-blue-50 text-primary rounded-xl">{icon}</div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | null, onOpenChange: (open: boolean) => void }) {
   const { data: patient, loading } = useDoc(patientId ? `users/${patientId}` : null);
   
-  // Dummy patient data if not found in DB
   const dummyPatient = {
     fullName: "John Doe",
     bloodGroup: "O+",
     age: 28,
     allergies: "Penicillin, Peanuts",
     conditions: "Type 1 Diabetes, Mild Asthma. Patient is usually carrying an inhaler and glucose packets.",
-    emergencyContacts: [
-      { name: "Mary Doe", relationship: "Spouse", phone: "+1 234 567 890" },
-      { name: "Robert Doe", relationship: "Parent", phone: "+1 987 654 321" }
+    medicalReports: [
+      { id: '1', title: 'Cardiology 2024 Summary', date: '2024-01-10' },
+      { id: '2', title: 'Respiratory Assessment', date: '2023-11-05' }
     ]
   };
 
@@ -179,7 +161,7 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold font-headline">Patient Emergency Report</DialogTitle>
-          <DialogDescription className="text-red-600 font-bold uppercase tracking-tight">Access for Authorized Responders Only</DialogDescription>
+          <DialogDescription className="text-red-600 font-bold uppercase tracking-tight">Clinical baseline for responders</DialogDescription>
         </DialogHeader>
         
         {loading && patientId !== 'user-123-demo' ? (
@@ -211,27 +193,26 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-sm font-bold uppercase tracking-wider border-b pb-1">Emergency Contacts</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {displayPatient.emergencyContacts?.map((c: any, i: number) => (
-                  <div key={i} className="p-3 border rounded-lg bg-white flex justify-between items-center">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase text-muted-foreground">{c.relationship}</p>
-                      <p className="font-bold">{c.name}</p>
-                      <p className="text-sm text-primary font-mono">{c.phone}</p>
+              <h3 className="text-sm font-bold uppercase tracking-wider border-b pb-1">Recent Medical Reports</h3>
+              <div className="space-y-2">
+                {displayPatient.medicalReports?.map((report: any) => (
+                  <div key={report.id} className="p-3 border rounded-lg bg-white flex justify-between items-center">
+                    <div className="flex items-center gap-3">
+                      <FileText className="h-4 w-4 text-primary" />
+                      <div>
+                        <p className="text-sm font-bold">{report.title}</p>
+                        <p className="text-[10px] text-muted-foreground italic">{report.date}</p>
+                      </div>
                     </div>
-                    <Phone className="h-4 w-4 text-primary" />
+                    <Button variant="ghost" size="sm" className="text-primary font-bold">View PDF</Button>
                   </div>
                 ))}
               </div>
             </section>
 
-            <div className="flex gap-3 pt-4 border-t">
-              <Button className="flex-1 bg-slate-900 font-bold gap-2">
-                <Phone className="h-4 w-4" /> Call Family
-              </Button>
-              <Button variant="outline" className="flex-1 font-bold border-primary text-primary" onClick={() => window.print()}>
-                <FileText className="h-4 w-4" /> Export Summary
+            <div className="pt-4 border-t">
+              <Button variant="outline" className="w-full font-bold border-primary text-primary" onClick={() => onOpenChange(false)}>
+                Close Report
               </Button>
             </div>
           </div>

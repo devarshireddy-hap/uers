@@ -29,9 +29,9 @@ export default function VolunteerLogin() {
           <div className="mx-auto p-4 bg-blue-50 text-primary rounded-full w-fit mb-4">
             <Heart className="h-10 w-10 fill-primary" />
           </div>
-          <CardTitle className="text-2xl font-headline">Volunteer Portal</CardTitle>
+          <CardTitle className="text-2xl font-headline">Certified Medical Help</CardTitle>
           <CardDescription>
-            {step === 1 ? "Sign in to your account" : "Certificate Verification Required"}
+            {step === 1 ? "Sign in to your responder account" : "Certificate Verification Required"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -39,7 +39,7 @@ export default function VolunteerLogin() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" type="email" placeholder="volunteer@uers.org" required />
+                <Input id="email" type="email" placeholder="responder@uers.org" required />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
@@ -51,23 +51,23 @@ export default function VolunteerLogin() {
             <div className="space-y-6">
               <div className="p-4 border-2 border-dashed rounded-xl bg-muted/50 flex flex-col items-center justify-center text-center space-y-2 py-8">
                 <FileUp className="h-10 w-10 text-muted-foreground" />
-                <p className="text-sm font-medium">Upload First Aid / Medical Certificate</p>
+                <p className="text-sm font-medium">Upload Medical Certificate</p>
                 <p className="text-xs text-muted-foreground">PDF, JPG or PNG (Max 5MB)</p>
                 <Button variant="outline" size="sm" className="mt-2">Choose File</Button>
               </div>
               <div className="flex items-start gap-3 p-3 bg-blue-50 rounded-lg text-sm">
                 <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <p className="text-muted-foreground">
-                  Our system will verify your credentials within seconds using automated document analysis.
+                  Credentials will be verified instantly using automated document analysis.
                 </p>
               </div>
-              <Button onClick={handleVerify} className="w-full bg-primary">Verify & Enter Dashboard</Button>
+              <Button onClick={handleVerify} className="w-full bg-primary">Verify & Register</Button>
             </div>
           )}
         </CardContent>
         <CardFooter className="justify-center">
           <p className="text-sm text-muted-foreground">
-            Don't have an account? <span className="text-primary font-bold cursor-pointer">Register</span>
+            Have an account already? <span className="text-primary font-bold cursor-pointer" onClick={() => setStep(1)}>LOGIN</span>
           </p>
         </CardFooter>
       </Card>
