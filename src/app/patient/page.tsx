@@ -10,18 +10,21 @@ import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2, Plus } from "lucide-react";
+import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2, Plus, HeartPulse, Activity, Zap, Info } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useFirestore } from '@/firebase';
-import { triggerSOS } from '@/lib/sos';
+import { triggerSOS, type EmergencyType } from '@/lib/sos';
 
 export default function PatientDashboard() {
   const db = useFirestore();
   const router = useRouter();
   const [isSOSActive, setIsSOSActive] = useState(false);
+  const [showSOSOptions, setShowSOSOptions] = useState(false);
   const [patientId] = useState("user-123-demo");
   const [autoShare, setAutoShare] = useState(true);
   const [address, setAddress] = useState("123 Manhattan Ave, NY 10001");
+  const [isAddingContact, setIsAddingContact] = useState(false);
+  const [newContact, setNewContact] = useState({ name: '', phone: '', relationship: '' });
   
   const [reports, setReports] = useState([
     { id: '1', title: 'Cardiology Assessment', date: '2024-02-15', type: 'Clinical' },
@@ -29,23 +32,40 @@ export default function PatientDashboard() {
     { id: '3', title: 'Blood Work Summary', date: '2024-01-05', type: 'Laboratory' },
   ]);
 
-  const handleSOS = () => {
+  const [contacts, setContacts] = useState([
+    { id: '1', name: 'Mary Doe', phone: '+1 234 567 890', relationship: 'Spouse' },
+    { id: '2', name: 'Robert Doe', phone: '+1 987 654 321', relationship: 'Parent' },
+  ]);
+
+  const handleSOSClick = () => {
+    setShowSOSOptions(true);
+  };
+
+  const handleSOSFinal = (type: EmergencyType) => {
     setIsSOSActive(true);
-    triggerSOS(db, patientId, 40.7128, -74.0060, "heart_attack");
+    triggerSOS(db, patientId, 40.7128, -74.0060, type);
     
     toast({
       title: "SOS ALERT SENT",
-      description: "Dispatch teams notified. Redirecting to first aid guidance...",
+      description: "Dispatch teams notified. Redirecting to guidance...",
       variant: "destructive",
     });
     
-    // Play sound then redirect
     const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
     audio.play().catch(() => {});
 
     setTimeout(() => {
-      router.push('/patient/guidance');
+      router.push(`/patient/guidance?type=${type}`);
     }, 1500);
+  };
+
+  const handleAddContact = () => {
+    if (newContact.name && newContact.phone) {
+      setContacts([...contacts, { ...newContact, id: Date.now().toString() }]);
+      setNewContact({ name: '', phone: '', relationship: '' });
+      setIsAddingContact(false);
+      toast({ title: "Contact Added", description: "Successfully saved new emergency contact." });
+    }
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,19 +116,33 @@ export default function PatientDashboard() {
         </div>
       </header>
 
-      <div className="flex flex-col items-center justify-center py-6">
-        <button 
-          onClick={handleSOS}
-          disabled={isSOSActive}
-          className={`relative w-48 h-48 rounded-full flex flex-col items-center justify-center transition-all duration-300 shadow-2xl ${
-            isSOSActive ? 'bg-red-600 scale-95 opacity-50 cursor-not-allowed' : 'bg-accent hover:bg-orange-600 active:scale-90 animate-pulse-orange'
-          }`}
-        >
-          <ShieldAlert className="w-16 h-16 text-white mb-2" />
-          <span className="text-white text-2xl font-bold tracking-widest">SOS</span>
-          <p className="text-white/80 text-xs mt-1 px-4 text-center uppercase">Emergency Only</p>
-        </button>
-      </div>
+      {!showSOSOptions ? (
+        <div className="flex flex-col items-center justify-center py-6">
+          <button 
+            onClick={handleSOSClick}
+            disabled={isSOSActive}
+            className={`relative w-48 h-48 rounded-full flex flex-col items-center justify-center transition-all duration-300 shadow-2xl ${
+              isSOSActive ? 'bg-red-600 scale-95 opacity-50 cursor-not-allowed' : 'bg-accent hover:bg-orange-600 active:scale-90 animate-pulse-orange'
+            }`}
+          >
+            <ShieldAlert className="w-16 h-16 text-white mb-2" />
+            <span className="text-white text-2xl font-bold tracking-widest">SOS</span>
+            <p className="text-white/80 text-xs mt-1 px-4 text-center uppercase">Emergency Only</p>
+          </button>
+        </div>
+      ) : (
+        <div className="py-6 space-y-4">
+          <h2 className="text-center text-xl font-black uppercase tracking-tight text-red-600">Select Emergency Type</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <SOSOptionButton icon={<HeartPulse className="h-6 w-6"/>} label="Heart" onClick={() => handleSOSFinal('heart_attack')} />
+            <SOSOptionButton icon={<Activity className="h-6 w-6"/>} label="Accident" onClick={() => handleSOSFinal('accident')} />
+            <SOSOptionButton icon={<Zap className="h-6 w-6"/>} label="Respiratory" onClick={() => handleSOSFinal('breathing_difficulty')} />
+            <SOSOptionButton icon={<Info className="h-6 w-6"/>} label="Fire" onClick={() => handleSOSFinal('fire')} />
+            <SOSOptionButton icon={<ShieldAlert className="h-6 w-6"/>} label="Other" onClick={() => handleSOSFinal('other')} />
+            <Button variant="ghost" onClick={() => setShowSOSOptions(false)} className="h-16 font-bold uppercase text-xs">Cancel</Button>
+          </div>
+        </div>
+      )}
 
       <Tabs defaultValue="medical" className="w-full">
         <TabsList className="grid w-full grid-cols-4 rounded-xl">
@@ -197,27 +231,34 @@ export default function PatientDashboard() {
                 <CardTitle className="font-headline">Emergency Contacts</CardTitle>
                 <CardDescription>People we notify when SOS is pressed.</CardDescription>
               </div>
-              <Button size="sm" variant="outline" className="gap-2">
+              <Button size="sm" variant="outline" className="gap-2" onClick={() => setIsAddingContact(true)}>
                 <Plus className="h-4 w-4" /> Add Contact
               </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="p-4 rounded-lg border bg-blue-50/50 flex justify-between items-center">
-                <div>
-                  <p className="text-xs font-bold text-primary uppercase">Contact 1: Spouse</p>
-                  <p className="font-bold">Mary Doe</p>
-                  <p className="text-sm">+1 234 567 890</p>
+              {isAddingContact && (
+                <div className="p-4 border rounded-xl bg-muted/30 space-y-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    <Input placeholder="Name" value={newContact.name} onChange={e => setNewContact({...newContact, name: e.target.value})} />
+                    <Input placeholder="Phone" value={newContact.phone} onChange={e => setNewContact({...newContact, phone: e.target.value})} />
+                    <Input placeholder="Rel." value={newContact.relationship} onChange={e => setNewContact({...newContact, relationship: e.target.value})} />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" className="w-full" onClick={handleAddContact}>Save</Button>
+                    <Button size="sm" variant="ghost" className="w-full" onClick={() => setIsAddingContact(false)}>Cancel</Button>
+                  </div>
                 </div>
-                <Phone className="h-5 w-5 text-primary" />
-              </div>
-              <div className="p-4 rounded-lg border bg-blue-50/50 flex justify-between items-center">
-                <div>
-                  <p className="text-xs font-bold text-primary uppercase">Contact 2: Parent</p>
-                  <p className="font-bold">Robert Doe</p>
-                  <p className="text-sm">+1 987 654 321</p>
+              )}
+              {contacts.map((contact) => (
+                <div key={contact.id} className="p-4 rounded-lg border bg-blue-50/50 flex justify-between items-center">
+                  <div>
+                    <p className="text-xs font-bold text-primary uppercase">Contact: {contact.relationship}</p>
+                    <p className="font-bold">{contact.name}</p>
+                    <p className="text-sm">{contact.phone}</p>
+                  </div>
+                  <Phone className="h-5 w-5 text-primary" />
                 </div>
-                <Phone className="h-5 w-5 text-primary" />
-              </div>
+              ))}
             </CardContent>
           </Card>
         </TabsContent>
@@ -251,5 +292,18 @@ export default function PatientDashboard() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function SOSOptionButton({ icon, label, onClick }: { icon: React.ReactNode, label: string, onClick: () => void }) {
+  return (
+    <Button 
+      variant="outline" 
+      onClick={onClick} 
+      className="h-24 flex flex-col gap-2 border-2 hover:border-primary hover:bg-primary/5 group"
+    >
+      <div className="group-hover:scale-110 transition-transform">{icon}</div>
+      <span className="text-[10px] font-black uppercase tracking-widest">{label}</span>
+    </Button>
   );
 }

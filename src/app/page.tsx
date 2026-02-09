@@ -16,7 +16,7 @@ export default function Home() {
       borderColor: "border-red-100",
     },
     {
-      title: "Volunteer Hub",
+      title: "Certified Medical Help",
       description: "Receive nearby alerts and provide immediate first aid",
       icon: <Heart className="h-8 w-8 text-orange-500" />,
       link: "/volunteer/login",

@@ -22,6 +22,19 @@ export default function VolunteerLogin() {
     router.push('/volunteer/dashboard');
   };
 
+  const triggerFileUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.pdf,.jpg,.png';
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        console.log("File selected:", file.name);
+      }
+    };
+    input.click();
+  };
+
   return (
     <div className="flex items-center justify-center min-h-screen p-6">
       <Card className="max-w-md w-full">
@@ -49,7 +62,10 @@ export default function VolunteerLogin() {
             </form>
           ) : (
             <div className="space-y-6">
-              <div className="p-4 border-2 border-dashed rounded-xl bg-muted/50 flex flex-col items-center justify-center text-center space-y-2 py-8">
+              <div 
+                onClick={triggerFileUpload}
+                className="p-4 border-2 border-dashed rounded-xl bg-muted/50 flex flex-col items-center justify-center text-center space-y-2 py-8 cursor-pointer hover:bg-muted/80 transition-colors"
+              >
                 <FileUp className="h-10 w-10 text-muted-foreground" />
                 <p className="text-sm font-medium">Upload Medical Certificate</p>
                 <p className="text-xs text-muted-foreground">PDF, JPG or PNG (Max 5MB)</p>
@@ -67,7 +83,11 @@ export default function VolunteerLogin() {
         </CardContent>
         <CardFooter className="justify-center">
           <p className="text-sm text-muted-foreground">
-            Have an account already? <span className="text-primary font-bold cursor-pointer" onClick={() => setStep(1)}>LOGIN</span>
+            {step === 2 ? (
+              <span className="text-primary font-bold cursor-pointer" onClick={() => setStep(1)}>Have an account already? LOGIN</span>
+            ) : (
+              <span>Don't have an account? <span className="text-primary font-bold cursor-pointer" onClick={() => setStep(2)}>REGISTER</span></span>
+            )}
           </p>
         </CardFooter>
       </Card>

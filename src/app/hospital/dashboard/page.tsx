@@ -32,10 +32,26 @@ export default function HospitalDashboard() {
   const dummyIncoming = [
     {
       id: "SOS-1002",
-      assignedAmbulanceId: "AMB-NYC-405",
+      assignedAmbulanceId: "AMB-DL-9876",
       emergencyType: "heart_attack",
       status: "transporting",
       patientId: "user-123-demo",
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: "SOS-1005",
+      assignedAmbulanceId: "AMB-DL-4433",
+      emergencyType: "accident",
+      status: "transporting",
+      patientId: "user-demo-2",
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: "SOS-1009",
+      assignedAmbulanceId: "AMB-DL-1122",
+      emergencyType: "fire",
+      status: "dispatched",
+      patientId: "user-demo-3",
       createdAt: new Date().toISOString()
     }
   ];
@@ -83,14 +99,14 @@ export default function HospitalDashboard() {
             <Badge variant="outline" className="text-[10px] tracking-widest font-black uppercase">Real-Time Sync</Badge>
           </div>
           <Card className="overflow-hidden border-none shadow-xl">
-            {loading && displayCases.length === 0 ? (
+            {loading && !incomingCases ? (
               <div className="flex justify-center p-20"><Loader2 className="animate-spin text-primary" /></div>
             ) : (
               <Table>
                 <TableHeader className="bg-slate-900">
                   <TableRow className="hover:bg-slate-900 border-none">
                     <TableHead className="text-slate-400 uppercase font-black text-[10px]">Ambulance ID</TableHead>
-                    <TableHead className="text-slate-400 uppercase font-black text-[10px]">Patient Condition</TableHead>
+                    <TableHead className="text-slate-400 uppercase font-black text-[10px]">Related Medical Emergency</TableHead>
                     <TableHead className="text-slate-400 uppercase font-black text-[10px]">Status</TableHead>
                     <TableHead className="text-slate-400 uppercase font-black text-[10px]">Arrival ETA</TableHead>
                     <TableHead className="text-right text-slate-400 uppercase font-black text-[10px]">Actions</TableHead>
@@ -183,7 +199,7 @@ function MedicalReportDialog({ patientId, onOpenChange }: { patientId: string | 
   const { data: patient } = useDoc(patientId ? `users/${patientId}` : null);
   
   const dummyPatient = {
-    fullName: "John Doe",
+    fullName: "Rajesh Kumar",
     bloodGroup: "O+",
     age: 28,
     allergies: "Penicillin, Peanuts",
