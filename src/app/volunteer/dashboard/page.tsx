@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Bell, MapPin, User, HeartPulse, Clock, ChevronRight, Loader2, FileText, ShieldAlert, Heart, Phone, CheckCircle2, XCircle, Activity } from "lucide-react";
+import { Bell, MapPin, User, HeartPulse, Clock, Loader2, FileText, Heart, Activity } from "lucide-react";
 import { useFirestore, useCollection, useDoc } from "@/firebase";
 import { collection, query, where, orderBy } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
@@ -74,7 +75,7 @@ export default function VolunteerDashboard() {
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <HeartPulse className="text-primary h-6 w-6" />
-            <span className="font-black text-xl font-headline uppercase tracking-tighter">Certified Medical Help</span>
+            <span className="font-black text-xl font-headline uppercase tracking-tighter text-slate-900">Certified Medical Help</span>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative p-2 rounded-full hover:bg-muted cursor-pointer">
@@ -108,7 +109,7 @@ export default function VolunteerDashboard() {
                     <div className="p-8 flex-1 space-y-6">
                       <div className="flex items-center justify-between">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Suspected Issue</p>
+                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Suspected Disease / Issue</p>
                           <Badge variant="destructive" className="px-4 py-1.5 rounded-full font-black text-[12px] tracking-widest uppercase">
                             {emergency.emergencyType === 'heart_attack' ? 'Heart Related' : emergency.emergencyType?.replace("_", " ")}
                           </Badge>
@@ -147,12 +148,12 @@ export default function VolunteerDashboard() {
                            <div>
                              <p className="text-[10px] font-black uppercase text-slate-500">Ambulance Arrival Status</p>
                              <p className="text-sm font-black uppercase">
-                               {ambulanceStatus[emergency.id] ? "Unit Arrived at Scene" : "Ambulance in Transit"}
+                               {ambulanceStatus[emergency.id] ? "Ambulance Reached" : "Ambulance in Transit"}
                              </p>
                            </div>
                          </div>
-                         <div className="flex items-center gap-2">
-                           <span className="text-[10px] font-black uppercase text-slate-400">{ambulanceStatus[emergency.id] ? 'Arrived' : 'Waiting'}</span>
+                         <div className="flex items-center gap-3">
+                           <span className="text-[10px] font-black uppercase text-slate-400">{ambulanceStatus[emergency.id] ? 'Arrived' : 'In Transit'}</span>
                            <Switch 
                             checked={ambulanceStatus[emergency.id] || false} 
                             onCheckedChange={() => toggleAmbulanceStatus(emergency.id)}
@@ -164,14 +165,14 @@ export default function VolunteerDashboard() {
 
                     <div className="bg-slate-900 p-6 md:w-72 flex flex-col justify-center gap-3 border-l border-white/10">
                       <Button className="h-14 w-full bg-primary hover:bg-primary/90 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-95">
-                        Accept Mission
+                        Respond Now
                       </Button>
                       <Button 
                         variant="outline" 
                         className="h-14 w-full border-2 border-white/20 text-white hover:bg-white/5 rounded-2xl font-black uppercase text-xs tracking-widest transition-all active:scale-95" 
                         onClick={() => setSelectedPatientId(emergency.patientId)}
                       >
-                        View Full History
+                        View Full Report
                       </Button>
                     </div>
                   </div>
