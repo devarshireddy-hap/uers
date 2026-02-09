@@ -1,0 +1,70 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Patient medical and emergency contact information",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "bloodGroup": { "type": "string" },
+        "age": { "type": "number" },
+        "allergies": { "type": "string" },
+        "conditions": { "type": "string" },
+        "emergencyContacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "relationship": { "type": "string" },
+              "phone": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "EmergencyRequest": {
+      "title": "Emergency Request",
+      "description": "Real-time SOS data",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "dispatched", "on-site", "transporting", "completed"] },
+        "emergencyType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "assignedAmbulanceId": { "type": "string" },
+        "hospitalId": { "type": "string" }
+      }
+    },
+    "HospitalInfo": {
+      "title": "Hospital Information",
+      "description": "Status and capacity for medical facilities",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "bedsAvailable": { "type": "number" },
+        "status": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["password", "google"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Store user medical profiles"
+    },
+    "/emergencies/{emergencyId}": {
+      "schema": "EmergencyRequest",
+      "description": "Manage active SOS requests"
+    },
+    "/hospitals/{hospitalId}": {
+      "schema": "HospitalInfo",
+      "description": "Hospital status data"
+    }
+  }
+}
