@@ -62,7 +62,7 @@ export default function AmbulanceDashboard() {
         {/* Navigation Map View - India Focus */}
         <div className="flex-1 relative bg-slate-200 overflow-hidden">
           <img 
-            src="https://images.unsplash.com/photo-1767474764915-576b2d64d77e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjYWhuZ2UlMjB0aGlzJTIwaW1hZ2UlMjB0byUyMHJlYWx0aW1lJTIwZ29vZ2xlJTIwbWFwfGVufDB8fHx8MTc3MDY1NzUwNnww&ixlib=rb-4.1.0&q=80&w=1080" 
+            src="https://images.unsplash.com/photo-1586449480537-3a22cf98b04c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxnb29nbGUlMjBtYXB8ZW58MHx8fHwxNzcwNjU3NzQ5fDA&ixlib=rb-4.1.0&q=80&w=1080" 
             alt="Real-time Indian City Map" 
             className="w-full h-full object-cover opacity-90 grayscale-[0.2]"
             data-ai-hint="India Delhi map"
