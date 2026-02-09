@@ -1,7 +1,7 @@
 
 "use client"
 
-import { collection, addDoc, serverTimestamp, Firestore } from "firebase/firestore";
+import { collection, addDoc, Firestore } from "firebase/firestore";
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
 
@@ -22,7 +22,7 @@ export function triggerSOS(
     status: "pending",
     createdAt: new Date().toISOString(),
     assignedAmbulanceId: null,
-    hospitalId: "city-general-001", // Mock default for now
+    hospitalId: "city-general-001", 
   };
 
   const emergenciesRef = collection(db, "emergencies");
