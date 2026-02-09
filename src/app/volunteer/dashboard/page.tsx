@@ -43,6 +43,7 @@ export default function VolunteerDashboard() {
       patientName: "Rajesh Kumar",
       patientAge: 28,
       patientBlood: "O+",
+      patientGender: "Male",
       emergencyType: "heart_attack",
       latitude: 28.6139,
       longitude: 77.2090,
@@ -55,6 +56,7 @@ export default function VolunteerDashboard() {
       patientName: "Sunita Verma",
       patientAge: 45,
       patientBlood: "B-",
+      patientGender: "Female",
       emergencyType: "accident",
       latitude: 28.5355,
       longitude: 77.3910,
@@ -107,40 +109,46 @@ export default function VolunteerDashboard() {
                 <CardContent className="p-0">
                   <div className="flex flex-col md:flex-row">
                     <div className="p-8 flex-1 space-y-6">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Suspected Disease / Issue</p>
-                          <Badge variant="destructive" className="px-4 py-1.5 rounded-full font-black text-[12px] tracking-widest uppercase">
+                          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Suspected Issue</p>
+                          <p className="text-lg font-black uppercase text-red-600">
                             {emergency.emergencyType === 'heart_attack' ? 'Heart Related' : emergency.emergencyType?.replace("_", " ")}
-                          </Badge>
+                          </p>
                         </div>
                         <div className="text-right">
                           <span className="text-[10px] font-black text-muted-foreground uppercase flex items-center gap-1 justify-end">
-                            <Clock className="h-3 w-3" /> Reported 2m ago
+                            <Clock className="h-3 w-3" /> Reported Recently
                           </span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                        <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">Patient Name</p>
-                          <p className="text-sm font-black">{emergency.patientName || "Rajesh Kumar"}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">Age</p>
-                          <p className="text-sm font-black">{emergency.patientAge || 28} Yrs</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">Blood Group</p>
-                          <p className="text-sm font-black text-red-600">{emergency.patientBlood || "O+"}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-black text-slate-400 uppercase">Location</p>
-                          <p className="text-sm font-black flex items-center gap-1">
-                            <MapPin className="h-3 w-3 text-primary" /> CP, Delhi
-                          </p>
-                        </div>
-                      </div>
+                      {/* Identification Card - Synchronized with Ambulance UI */}
+                      <Card className="bg-slate-900 text-white border-none rounded-2xl overflow-hidden shadow-lg">
+                        <CardContent className="p-6 space-y-4">
+                           <div className="flex justify-between items-start">
+                             <div className="space-y-1">
+                               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Identification</p>
+                               <p className="text-3xl font-black">{emergency.patientName || "Rajesh Kumar"}</p>
+                               <div className="flex flex-wrap gap-2 pt-2">
+                                 <span className="bg-white/10 px-3 py-1 rounded-full text-[10px] font-black">
+                                   {emergency.patientAge || 28} YRS
+                                 </span>
+                                 <span className="bg-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase">
+                                   {emergency.patientGender || "Male"}
+                                 </span>
+                                 <span className="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-[10px] font-black uppercase">
+                                   BLOOD: {emergency.patientBlood || "O+"}
+                                 </span>
+                               </div>
+                             </div>
+                             <User className="h-8 w-8 text-slate-400" />
+                           </div>
+                           <div className="pt-2 flex items-center gap-2 text-[10px] font-black uppercase text-slate-400">
+                             <MapPin className="h-3 w-3 text-primary" /> Location Pin: CP, Delhi
+                           </div>
+                        </CardContent>
+                      </Card>
 
                       <div className="flex items-center justify-between bg-primary/5 p-4 rounded-2xl border border-primary/10">
                          <div className="flex items-center gap-3">
@@ -163,13 +171,13 @@ export default function VolunteerDashboard() {
                       </div>
                     </div>
 
-                    <div className="bg-slate-900 p-6 md:w-72 flex flex-col justify-center gap-3 border-l border-white/10">
+                    <div className="bg-slate-100 p-6 md:w-72 flex flex-col justify-center gap-3 border-l">
                       <Button className="h-14 w-full bg-primary hover:bg-primary/90 text-white rounded-2xl font-black uppercase text-xs tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-95">
                         Respond Now
                       </Button>
                       <Button 
                         variant="outline" 
-                        className="h-14 w-full border-2 border-white/20 text-white hover:bg-white/5 rounded-2xl font-black uppercase text-xs tracking-widest transition-all active:scale-95" 
+                        className="h-14 w-full border-2 border-slate-300 text-slate-900 hover:bg-white rounded-2xl font-black uppercase text-xs tracking-widest transition-all active:scale-95" 
                         onClick={() => setSelectedPatientId(emergency.patientId)}
                       >
                         View Full Report
@@ -208,25 +216,25 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
 
   return (
     <Dialog open={!!patientId} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl border-none shadow-2xl rounded-3xl overflow-hidden">
-        <DialogHeader className="p-4 bg-slate-50 border-b">
+      <DialogContent className="max-w-2xl border-none shadow-2xl rounded-3xl overflow-hidden p-0">
+        <DialogHeader className="p-6 bg-slate-900 text-white">
           <DialogTitle className="text-2xl font-black font-headline uppercase tracking-tight">Clinical Responder Intel</DialogTitle>
-          <DialogDescription className="text-red-600 font-black uppercase tracking-tight text-xs">Priority Medical Records</DialogDescription>
+          <DialogDescription className="text-primary font-black uppercase tracking-tight text-xs">Priority Medical Records</DialogDescription>
         </DialogHeader>
         
         <div className="p-6 space-y-6">
-          <div className="grid grid-cols-2 gap-4 bg-slate-900 text-white p-6 rounded-2xl shadow-xl">
+          <div className="grid grid-cols-2 gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-200">
             <div className="col-span-2 space-y-1">
               <p className="text-[10px] font-black uppercase text-slate-400">Patient Identity</p>
-              <p className="text-2xl font-black">{displayPatient.fullName}</p>
+              <p className="text-2xl font-black text-slate-900">{displayPatient.fullName}</p>
             </div>
-            <div className="border-t border-white/10 pt-4">
+            <div className="pt-2">
               <p className="text-[10px] font-black uppercase text-slate-400">Blood Group</p>
-              <p className="text-3xl font-black text-red-500">{displayPatient.bloodGroup}</p>
+              <p className="text-3xl font-black text-red-600">{displayPatient.bloodGroup}</p>
             </div>
-            <div className="border-t border-white/10 pt-4">
+            <div className="pt-2">
               <p className="text-[10px] font-black uppercase text-slate-400">Basic Vitals</p>
-              <p className="font-black">{displayPatient.age}Y | {displayPatient.gender || "Male"}</p>
+              <p className="font-black text-slate-900">{displayPatient.age}Y | {displayPatient.gender || "Male"}</p>
             </div>
           </div>
 
@@ -256,10 +264,10 @@ function PatientReportDialog({ patientId, onOpenChange }: { patientId: string | 
           </section>
 
           <div className="pt-4 flex gap-3">
-            <Button className="flex-1 h-14 bg-primary hover:bg-primary/90 font-black uppercase tracking-widest rounded-xl shadow-lg shadow-primary/20">
+            <Button className="flex-1 h-14 bg-slate-900 hover:bg-slate-800 text-white font-black uppercase tracking-widest rounded-xl shadow-lg transition-all active:scale-95">
               Download Clinical Summary
             </Button>
-            <Button variant="outline" className="flex-1 h-14 border-2 border-slate-200 font-black uppercase tracking-widest rounded-xl" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" className="flex-1 h-14 border-2 border-slate-200 font-black uppercase tracking-widest rounded-xl transition-all active:scale-95" onClick={() => onOpenChange(false)}>
               Close Intelligence
             </Button>
           </div>
