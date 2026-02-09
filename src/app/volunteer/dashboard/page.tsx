@@ -20,7 +20,6 @@ import {
 export default function VolunteerDashboard() {
   const db = useFirestore();
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
-  const [ambulanceStatus, setAmbulanceStatus] = useState<Record<string, boolean>>({});
 
   const activeEmergenciesQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -44,6 +43,7 @@ export default function VolunteerDashboard() {
       latitude: 28.6139,
       longitude: 77.2090,
       status: "pending",
+      reached: false,
       createdAt: new Date().toISOString()
     },
     {
@@ -56,6 +56,7 @@ export default function VolunteerDashboard() {
       latitude: 28.5355,
       longitude: 77.3910,
       status: "dispatched",
+      reached: true,
       createdAt: new Date().toISOString()
     },
     {
@@ -68,15 +69,12 @@ export default function VolunteerDashboard() {
       latitude: 28.6542,
       longitude: 77.2341,
       status: "transporting",
+      reached: true,
       createdAt: new Date().toISOString()
     }
   ];
 
   const displayEmergencies = (emergencies && emergencies.length > 0) ? emergencies : dummyEmergencies;
-
-  const toggleAmbulanceStatus = (id: string) => {
-    setAmbulanceStatus(prev => ({ ...prev, [id]: !prev[id] }));
-  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -128,6 +126,7 @@ export default function VolunteerDashboard() {
                         </div>
                       </div>
 
+                      {/* Standardized Identification Card */}
                       <Card className="bg-slate-900 text-white border-none rounded-[24px] overflow-hidden shadow-xl">
                         <CardContent className="p-8 space-y-6">
                            <div className="flex justify-between items-start">
@@ -157,29 +156,19 @@ export default function VolunteerDashboard() {
                         </CardContent>
                       </Card>
 
-                      <div className="flex flex-col sm:flex-row items-center justify-between bg-slate-50 p-6 rounded-[24px] border border-slate-200 gap-4">
+                      {/* Dispatch Status Display (Read-only as requested) */}
+                      <div className="flex items-center justify-between bg-slate-50 p-6 rounded-[24px] border border-slate-200 gap-4">
                          <div className="flex items-center gap-4 w-full sm:w-auto">
-                           <div className={`p-3 rounded-2xl ${ambulanceStatus[emergency.id] ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600 animate-pulse'}`}>
+                           <div className={`p-3 rounded-2xl ${emergency.reached ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600 animate-pulse'}`}>
                              <Navigation className="h-6 w-6" />
                            </div>
                            <div>
                              <p className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Dispatch Status</p>
-                             <p className={`text-sm font-black uppercase ${ambulanceStatus[emergency.id] ? 'text-green-600' : 'text-orange-600'}`}>
-                               {ambulanceStatus[emergency.id] ? "Ambulance Reached" : "Ambulance Not Reached Yet"}
+                             <p className={`text-sm font-black uppercase ${emergency.reached ? 'text-green-600' : 'text-orange-600'}`}>
+                               {emergency.reached ? "Ambulance Reached" : "Ambulance Not Reached Yet"}
                              </p>
                            </div>
                          </div>
-                         <Button 
-                           variant={ambulanceStatus[emergency.id] ? "secondary" : "outline"}
-                           onClick={() => toggleAmbulanceStatus(emergency.id)}
-                           className={`w-full sm:w-auto font-black uppercase text-[10px] tracking-widest h-12 px-6 rounded-xl border-2 transition-all active:scale-95 ${
-                             ambulanceStatus[emergency.id] 
-                               ? 'bg-green-600 text-white border-green-600 hover:bg-green-700' 
-                               : 'border-slate-300 hover:border-primary text-slate-600'
-                           }`}
-                         >
-                           {ambulanceStatus[emergency.id] ? "Reset Status" : "Mark as Reached"}
-                         </Button>
                       </div>
                     </div>
 
