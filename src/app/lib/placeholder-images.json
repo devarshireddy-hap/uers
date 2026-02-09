@@ -24,6 +24,12 @@
        "description": "Ambulance responding to emergency",
        "imageUrl": "https://picsum.photos/seed/ambulance/800/600",
        "imageHint": "ambulance service"
+    },
+    {
+      "id": "delhi-map",
+      "description": "Real-time Google Map view of Delhi",
+      "imageUrl": "https://images.unsplash.com/photo-1767474764915-576b2d64d77e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjYWhuZ2UlMjB0aGlzJTIwaW1hZ2UlMjB0byUyMHJlYWx0aW1lJTIwZ29vZ2xlJTIwbWFwfGVufDB8fHx8MTc3MDY1NzUwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "India Delhi map"
     }
   ]
 }
