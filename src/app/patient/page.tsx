@@ -11,22 +11,31 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useFirestore } from '@/firebase';
+import { triggerSOS } from '@/lib/sos';
 
 export default function PatientDashboard() {
+  const db = useFirestore();
   const [isSOSActive, setIsSOSActive] = useState(false);
+  const [patientId] = useState("user-123-demo"); // Demo ID
+  
   const [reports, setReports] = useState([
-    { id: '1', title: 'Blood Test Results', date: '2024-02-15', type: 'Laboratory' },
-    { id: '2', title: 'Chest X-Ray', date: '2023-11-10', type: 'Radiology' },
+    { id: '1', title: 'Cardiology Assessment', date: '2024-02-15', type: 'Clinical' },
+    { id: '2', title: 'Lung Capacity Test', date: '2023-11-10', type: 'Radiology' },
+    { id: '3', title: 'Blood Work Summary', date: '2024-01-05', type: 'Laboratory' },
   ]);
 
   const handleSOS = () => {
     setIsSOSActive(true);
+    // Real Firestore trigger
+    triggerSOS(db, patientId, 40.7128, -74.0060, "heart_attack");
+    
     toast({
       title: "SOS ALERT SENT",
       description: "Dispatch teams and emergency contacts notified with your location.",
       variant: "destructive",
     });
-    // Mock beep sound
+    
     const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
     audio.play().catch(() => {});
   };
@@ -73,13 +82,13 @@ export default function PatientDashboard() {
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
             <p className="font-semibold text-sm">John Doe</p>
-            <p className="text-xs text-muted-foreground">Verified User</p>
+            <p className="text-xs text-muted-foreground">O+ | 28 Years</p>
           </div>
-          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-primary font-bold">JD</div>
+          <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-bold">JD</div>
         </div>
       </header>
 
-      <div className="flex flex-col items-center justify-center py-10">
+      <div className="flex flex-col items-center justify-center py-6">
         <button 
           onClick={handleSOS}
           disabled={isSOSActive}
@@ -89,79 +98,58 @@ export default function PatientDashboard() {
         >
           <ShieldAlert className="w-16 h-16 text-white mb-2" />
           <span className="text-white text-2xl font-bold tracking-widest">SOS</span>
-          <p className="text-white/80 text-xs mt-1 px-4 text-center">Press for immediate help</p>
+          <p className="text-white/80 text-xs mt-1 px-4 text-center uppercase">Emergency Only</p>
         </button>
         {isSOSActive && (
-          <p className="mt-4 text-red-600 font-bold animate-pulse">EMERGENCY ACTIVE - HELP IS ON THE WAY</p>
+          <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-center animate-bounce">
+            <p className="text-red-600 font-bold">EMERGENCY ACTIVE</p>
+            <p className="text-xs text-red-500">Ambulance assigned: AMB-NYC-405</p>
+          </div>
         )}
       </div>
 
       <Tabs defaultValue="medical" className="w-full">
         <TabsList className="grid w-full grid-cols-4 rounded-xl">
-          <TabsTrigger value="medical" className="flex gap-2 text-xs sm:text-sm"><ClipboardList className="h-4 w-4" /> Profile</TabsTrigger>
-          <TabsTrigger value="reports" className="flex gap-2 text-xs sm:text-sm"><FileText className="h-4 w-4" /> Reports</TabsTrigger>
-          <TabsTrigger value="contacts" className="flex gap-2 text-xs sm:text-sm"><Phone className="h-4 w-4" /> Contacts</TabsTrigger>
-          <TabsTrigger value="location" className="flex gap-2 text-xs sm:text-sm"><MapPin className="h-4 w-4" /> Location</TabsTrigger>
+          <TabsTrigger value="medical" className="flex gap-2"><ClipboardList className="h-4 w-4" /> Profile</TabsTrigger>
+          <TabsTrigger value="reports" className="flex gap-2"><FileText className="h-4 w-4" /> Reports</TabsTrigger>
+          <TabsTrigger value="contacts" className="flex gap-2"><Phone className="h-4 w-4" /> Contacts</TabsTrigger>
+          <TabsTrigger value="location" className="flex gap-2"><MapPin className="h-4 w-4" /> Location</TabsTrigger>
         </TabsList>
         
         <TabsContent value="medical">
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline">Medical Information</CardTitle>
+              <CardTitle className="font-headline">Emergency Profile</CardTitle>
+              <CardDescription>Vital signs and baseline medical data.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="blood-group">Blood Group</Label>
-                  <Select defaultValue="O+">
-                    <SelectTrigger id="blood-group">
-                      <SelectValue placeholder="Select blood group" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="A+">A+</SelectItem>
-                      <SelectItem value="A-">A-</SelectItem>
-                      <SelectItem value="B+">B+</SelectItem>
-                      <SelectItem value="B-">B-</SelectItem>
-                      <SelectItem value="O+">O+</SelectItem>
-                      <SelectItem value="O-">O-</SelectItem>
-                      <SelectItem value="AB+">AB+</SelectItem>
-                      <SelectItem value="AB-">AB-</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label>Blood Group</Label>
+                  <Input readOnly value="O+" className="bg-muted" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="age">Age</Label>
-                  <Input id="age" type="number" defaultValue="28" />
+                  <Label>Age</Label>
+                  <Input readOnly value="28" className="bg-muted" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="gender">Gender</Label>
-                  <Select defaultValue="male">
-                    <SelectTrigger id="gender">
-                      <SelectValue placeholder="Select gender" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label>Allergies</Label>
+                  <Input readOnly value="Penicillin, Peanuts" className="bg-muted" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="allergies">Known Allergies</Label>
-                  <Input id="allergies" placeholder="e.g. Penicillin, Peanuts" />
+                  <Label>Weight</Label>
+                  <Input readOnly value="78 kg" className="bg-muted" />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="conditions">Chronic Conditions</Label>
-                <textarea 
-                  id="conditions" 
-                  className="w-full min-h-[100px] p-3 rounded-md border border-input bg-background text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="Describe any chronic medical conditions..."
-                ></textarea>
+                <Label>Chronic Conditions</Label>
+                <div className="p-3 bg-muted rounded-md text-sm italic">
+                  Type 1 Diabetes, Mild Asthma. Responds well to standard inhalers.
+                </div>
               </div>
             </CardContent>
             <CardFooter>
-              <Button className="w-full bg-primary hover:bg-primary/90">Update Medical Profile</Button>
+              <Button className="w-full bg-primary" disabled>Update Profile (Verified)</Button>
             </CardFooter>
           </Card>
         </TabsContent>
@@ -169,47 +157,35 @@ export default function PatientDashboard() {
         <TabsContent value="reports">
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline">Medical Reports & Documents</CardTitle>
-              <CardDescription>Upload tests, prescriptions, or imaging reports for emergency responders to access.</CardDescription>
+              <CardTitle className="font-headline">Medical Reports</CardTitle>
+              <CardDescription>Responders access these during active SOS events.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid w-full items-center gap-1.5">
                 <Label htmlFor="report-upload" className="cursor-pointer">
                   <div className="border-2 border-dashed border-muted rounded-lg p-8 flex flex-col items-center justify-center bg-blue-50/20 hover:bg-blue-50/40 transition-colors">
-                    <FileUp className="h-10 w-10 text-primary mb-2" />
-                    <p className="text-sm font-medium">Click to upload medical document</p>
-                    <p className="text-xs text-muted-foreground mt-1">PDF, JPG, PNG (max 10MB)</p>
+                    <FileUp className="h-8 w-8 text-primary mb-2" />
+                    <p className="text-sm font-medium">Upload New Document</p>
                   </div>
                 </Label>
                 <Input id="report-upload" type="file" className="hidden" onChange={handleFileUpload} />
               </div>
 
-              <div className="space-y-3">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Recent Documents</h3>
-                {reports.length === 0 ? (
-                  <p className="text-sm text-center py-4 text-muted-foreground">No reports uploaded yet.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {reports.map((report) => (
-                      <div key={report.id} className="flex items-center justify-between p-3 border rounded-lg bg-white hover:shadow-sm transition-shadow">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-blue-100 rounded-md text-primary">
-                            <FileText className="h-5 w-5" />
-                          </div>
-                          <div>
-                            <p className="text-sm font-bold">{report.title}</p>
-                            <p className="text-xs text-muted-foreground">{report.type} • {report.date}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteReport(report.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+              <div className="space-y-2">
+                {reports.map((report) => (
+                  <div key={report.id} className="flex items-center justify-between p-3 border rounded-lg bg-white">
+                    <div className="flex items-center gap-3">
+                      <FileText className="h-5 w-5 text-primary" />
+                      <div>
+                        <p className="text-sm font-bold">{report.title}</p>
+                        <p className="text-[10px] text-muted-foreground">{report.type} • {report.date}</p>
                       </div>
-                    ))}
+                    </div>
+                    <Button variant="ghost" size="icon" className="text-destructive" onClick={() => deleteReport(report.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
-                )}
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -220,52 +196,43 @@ export default function PatientDashboard() {
             <CardHeader>
               <CardTitle className="font-headline">Emergency Contacts</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              {[1, 2].map((i) => (
-                <div key={i} className="p-4 rounded-lg border bg-blue-50/50 space-y-4">
-                  <h3 className="font-bold text-sm text-primary uppercase">Contact {i}</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Name</Label>
-                      <Input placeholder="Full Name" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Relationship</Label>
-                      <Input placeholder="e.g. Spouse, Parent" />
-                    </div>
-                    <div className="space-y-2 md:col-span-2">
-                      <Label>Phone Number</Label>
-                      <Input type="tel" placeholder="+1 234 567 890" />
-                    </div>
-                  </div>
+            <CardContent className="space-y-4">
+              <div className="p-4 rounded-lg border bg-blue-50/50 flex justify-between items-center">
+                <div>
+                  <p className="text-xs font-bold text-primary uppercase">Contact 1: Spouse</p>
+                  <p className="font-bold">Mary Doe</p>
+                  <p className="text-sm">+1 234 567 890</p>
                 </div>
-              ))}
-              <Button variant="outline" className="w-full border-dashed">+ Add Another Contact</Button>
+                <Phone className="h-5 w-5 text-primary" />
+              </div>
+              <div className="p-4 rounded-lg border bg-blue-50/50 flex justify-between items-center">
+                <div>
+                  <p className="text-xs font-bold text-primary uppercase">Contact 2: Parent</p>
+                  <p className="font-bold">Robert Doe</p>
+                  <p className="text-sm">+1 987 654 321</p>
+                </div>
+                <Phone className="h-5 w-5 text-primary" />
+              </div>
             </CardContent>
-            <CardFooter>
-              <Button className="w-full bg-primary hover:bg-primary/90">Save Contacts</Button>
-            </CardFooter>
           </Card>
         </TabsContent>
 
         <TabsContent value="location">
           <Card>
             <CardHeader>
-              <CardTitle className="font-headline">Live Location Settings</CardTitle>
+              <CardTitle className="font-headline">Security & Location</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
                 <div className="space-y-1">
-                  <p className="font-semibold">Auto-share location on SOS</p>
-                  <p className="text-sm text-muted-foreground">Recommended for faster emergency response</p>
+                  <p className="font-semibold">Auto-Share Location</p>
+                  <p className="text-xs text-muted-foreground italic">Always active for SOS events.</p>
                 </div>
-                <div className="h-6 w-11 rounded-full bg-primary relative cursor-pointer">
-                  <div className="absolute right-1 top-1 h-4 w-4 bg-white rounded-full"></div>
-                </div>
+                <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse"></div>
               </div>
               <div className="space-y-2">
-                <Label>Home Address</Label>
-                <Input placeholder="Enter your residential address" />
+                <Label>Registered Home Address</Label>
+                <Input readOnly value="123 Manhattan Ave, NY 10001" className="bg-muted" />
               </div>
             </CardContent>
           </Card>

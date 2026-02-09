@@ -1,18 +1,16 @@
 
 "use client"
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation, Building2, User, ChevronRight, AlertCircle, Info, Loader2 } from "lucide-react";
+import { MapPin, Navigation, Building2, User, ChevronRight, AlertCircle, Info, Loader2, Activity } from "lucide-react";
 import { useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, limit } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
 
 export default function AmbulanceDashboard() {
   const db = useFirestore();
-  
-  // In a real app, this ID would come from the logged-in vehicle session
   const vehicleId = "AMB-NYC-405";
 
   const activeEmergencyQuery = useMemoFirebase(() => {
@@ -26,135 +24,115 @@ export default function AmbulanceDashboard() {
   }, [db, vehicleId]);
 
   const { data: emergencies, loading } = useCollection(activeEmergencyQuery);
-  const activeCase = emergencies?.[0];
+  
+  // Dummy case if DB is empty
+  const dummyCase = {
+    id: "case-99881",
+    patientId: "user-123-demo",
+    status: "transporting",
+    emergencyType: "heart_attack",
+    latitude: 40.7128,
+    longitude: -74.0060,
+  };
+
+  const activeCase = (emergencies && emergencies.length > 0) ? emergencies[0] : dummyCase;
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <nav className="bg-primary text-white p-4 shadow-lg">
-        <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <Navigation className="h-6 w-6" />
-            <span className="font-bold text-xl font-headline">Dispatch: {vehicleId}</span>
-          </div>
-          <div className="flex items-center gap-4">
-            {activeCase ? (
-              <span className="text-sm font-bold bg-red-600 px-3 py-1 rounded-full animate-pulse uppercase">
-                {activeCase.status.replace("-", " ")}
-              </span>
-            ) : (
-              <span className="text-sm font-medium bg-green-600 px-3 py-1 rounded-full">AVAILABLE</span>
-            )}
-          </div>
+      <nav className="bg-primary text-white p-4 shadow-lg flex justify-between items-center">
+        <div className="flex items-center gap-2">
+          <Navigation className="h-6 w-6" />
+          <span className="font-bold text-xl font-headline">Unit: {vehicleId}</span>
         </div>
+        <Badge status={activeCase.status} />
       </nav>
 
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-3">
-        {/* Navigation Map Mockup */}
-        <div className="lg:col-span-2 relative bg-blue-100 min-h-[400px]">
-          <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
-            <img 
-              src="https://picsum.photos/seed/map-u/1200/800" 
-              alt="Map" 
-              className="w-full h-full object-cover opacity-60 grayscale" 
-              data-ai-hint="map navigation"
-            />
-            <div className="absolute inset-0 bg-blue-500/10 pointer-events-none"></div>
-            
-            {activeCase && (
-              <svg className="absolute w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <path d="M 10 90 Q 50 50 90 10" stroke="hsl(var(--primary))" strokeWidth="2" fill="none" strokeDasharray="5,5" className="animate-[dash_2s_linear_infinite]" />
-              </svg>
-            )}
-            
-            <div className="absolute top-[10%] right-[10%] p-2 bg-white rounded-lg shadow-xl border-2 border-primary">
-              <Building2 className="h-6 w-6 text-primary" />
-              <div className="absolute top-10 right-0 whitespace-nowrap bg-black text-white text-[10px] px-2 py-1 rounded">City General</div>
-            </div>
-            
-            {activeCase && (
-              <div className="absolute bottom-[10%] left-[10%] p-2 bg-white rounded-lg shadow-xl border-2 border-red-500 animate-bounce">
-                <User className="h-6 w-6 text-red-500" />
-                <div className="absolute top-10 left-0 whitespace-nowrap bg-black text-white text-[10px] px-2 py-1 rounded">Emergency Location</div>
-              </div>
-            )}
-          </div>
+      <div className="flex-1 flex flex-col lg:flex-row">
+        {/* Navigation Mock */}
+        <div className="flex-1 relative bg-blue-50 overflow-hidden">
+          <img 
+            src="https://picsum.photos/seed/map-nyc/1200/800" 
+            alt="Map Navigation" 
+            className="w-full h-full object-cover opacity-50 grayscale"
+            data-ai-hint="map satellite"
+          />
+          <div className="absolute inset-0 bg-blue-500/5 pointer-events-none"></div>
           
-          {activeCase && (
-            <div className="absolute bottom-6 left-6 right-6 bg-white/95 backdrop-blur-sm p-4 rounded-xl shadow-2xl border border-primary/20 flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-primary rounded-full text-white">
-                  <Navigation className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Next Turn</p>
-                  <p className="text-xl font-bold">400m - Turn Right on Broadway</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-3xl font-bold text-primary">4 min</p>
-                <p className="text-sm text-muted-foreground">To Destination</p>
-              </div>
-            </div>
-          )}
+          {/* Mock Path */}
+          <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M 10 90 L 50 50 L 90 10" stroke="hsl(var(--primary))" strokeWidth="2" fill="none" strokeDasharray="5,5" className="animate-[dash_2s_linear_infinite]" />
+          </svg>
+
+          {/* Current ETA Overlay */}
+          <div className="absolute top-6 left-6 p-4 bg-white/90 backdrop-blur rounded-2xl shadow-xl border border-primary/20 space-y-1">
+             <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Estimated Arrival</p>
+             <p className="text-4xl font-black text-primary">04:22</p>
+             <p className="text-xs font-bold text-green-600 flex items-center gap-1">
+               <Navigation className="h-3 w-3" /> Clear Path - Broadway
+             </p>
+          </div>
+
+          {/* Destination Marker */}
+          <div className="absolute bottom-[10%] right-[10%] p-3 bg-white rounded-full shadow-2xl border-4 border-primary animate-pulse">
+            <Building2 className="h-8 w-8 text-primary" />
+          </div>
         </div>
 
-        {/* Sidebar Info */}
-        <div className="p-6 bg-white border-l space-y-6 overflow-y-auto">
-          {loading ? (
-            <div className="flex items-center justify-center h-40">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          ) : activeCase ? (
-            <>
-              <section className="space-y-3">
-                <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Active Patient</h2>
-                <Card className="bg-red-50 border-red-200">
-                  <CardContent className="p-4 space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-lg font-bold">Case #{activeCase.id.slice(0, 5)}</span>
-                      <span className="text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded uppercase">
-                        {activeCase.emergencyType || 'Unknown'}
-                      </span>
-                    </div>
-                    <p className="text-sm">Patient ID: <span className="font-bold">{activeCase.patientId}</span></p>
-                    <p className="text-xs text-muted-foreground italic">GPS: {activeCase.latitude?.toFixed(4)}, {activeCase.longitude?.toFixed(4)}</p>
-                  </CardContent>
-                </Card>
-              </section>
+        {/* Info Sidebar */}
+        <div className="w-full lg:w-96 bg-white border-l p-6 space-y-6 overflow-y-auto">
+          <section className="space-y-4">
+             <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-widest border-b pb-2">Active Mission</h2>
+             <Card className="bg-red-50 border-red-200">
+               <CardContent className="p-4 space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-lg font-black uppercase">{activeCase.emergencyType?.replace("_", " ")}</span>
+                    <AlertCircle className="text-red-600 h-5 w-5 animate-pulse" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-muted-foreground uppercase">Patient ID</p>
+                    <p className="font-bold">{activeCase.patientId}</p>
+                  </div>
+                  <div className="p-2 bg-white rounded border flex items-center justify-between">
+                    <span className="text-xs font-bold">O+ Blood Type</span>
+                    <Activity className="h-4 w-4 text-red-500" />
+                  </div>
+               </CardContent>
+             </Card>
+          </section>
 
-              <section className="space-y-3">
-                <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Hospital ETA</h2>
-                <Card>
-                  <CardContent className="p-4 space-y-4">
-                    <div className="flex items-center gap-3">
-                      <Building2 className="h-5 w-5 text-primary" />
-                      <div>
-                        <p className="text-sm font-bold">City General Hospital</p>
-                        <p className="text-xs text-muted-foreground">3.2 km via Main St</p>
-                      </div>
-                    </div>
-                    <div className="p-3 bg-blue-50 rounded-lg flex items-center gap-3">
-                      <AlertCircle className="h-4 w-4 text-primary" />
-                      <p className="text-xs">Trauma unit notified. ER Team on standby.</p>
-                    </div>
-                    <Button className="w-full bg-primary">Recalculate Route</Button>
-                  </CardContent>
-                </Card>
-              </section>
-            </>
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center space-y-4 py-20">
-              <div className="p-6 bg-muted rounded-full">
-                <Navigation className="h-12 w-12 text-muted-foreground" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold">No Active Assignment</h3>
-                <p className="text-sm text-muted-foreground">Waiting for dispatch orders...</p>
-              </div>
-            </div>
-          )}
+          <section className="space-y-4">
+            <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-widest border-b pb-2">Hospital Status</h2>
+            <Card>
+              <CardContent className="p-4 space-y-4">
+                <div className="flex items-center gap-3">
+                  <Building2 className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm font-bold">City General Hospital</p>
+                    <p className="text-[10px] text-muted-foreground italic tracking-tight">3.1km via East Bypass</p>
+                  </div>
+                </div>
+                <div className="p-3 bg-green-50 rounded-lg text-xs text-green-700 font-bold border border-green-200">
+                  TRAUMA UNIT ALERTED & STANDING BY
+                </div>
+                <Button className="w-full h-12 bg-primary font-bold">Open Patient Full History</Button>
+              </CardContent>
+            </Card>
+          </section>
+
+          <div className="pt-10 flex flex-col gap-2">
+             <Button variant="outline" className="h-14 font-bold uppercase tracking-widest border-red-500 text-red-600">Cancel Mission</Button>
+             <Button className="h-14 bg-slate-900 font-bold uppercase tracking-widest">Mark as Completed</Button>
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function Badge({ status }: { status: string }) {
+  return (
+    <div className="px-3 py-1 bg-white text-primary rounded-full text-xs font-bold uppercase tracking-widest border-2 border-white/20 animate-pulse">
+      {status.replace("-", " ")}
     </div>
   );
 }
