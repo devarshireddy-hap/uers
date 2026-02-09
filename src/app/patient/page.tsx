@@ -42,16 +42,17 @@ export default function PatientDashboard() {
     
     toast({
       title: "SOS ALERT SENT",
-      description: "Dispatch teams notified. Redirecting to guidance...",
+      description: "Emergency teams notified. Loading first-aid guidance...",
       variant: "destructive",
     });
     
     const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
     audio.play().catch(() => {});
 
+    // Promptly redirect to guidance page
     setTimeout(() => {
       router.push(`/patient/guidance?type=other`);
-    }, 1500);
+    }, 800);
   };
 
   const handleAddContact = () => {
