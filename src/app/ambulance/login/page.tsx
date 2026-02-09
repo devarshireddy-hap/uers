@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useRouter } from 'next/navigation';
@@ -18,10 +17,11 @@ export default function AmbulanceLogin() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center p-6 overflow-hidden">
-      {/* Blurred Indian Map Background */}
+      {/* Blurred Hospital/Medical Background */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center scale-110 blur-sm brightness-50"
-        style={{ backgroundImage: "url('https://picsum.photos/seed/india-map-bg/1920/1080')" }}
+        style={{ backgroundImage: "url('https://picsum.photos/seed/medical-center-view/1920/1080')" }}
+        data-ai-hint="hospital building"
       />
       
       <Card className="relative z-10 max-w-md w-full bg-white/95 backdrop-blur shadow-2xl border-none rounded-3xl">
