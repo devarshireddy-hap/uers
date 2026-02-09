@@ -6,14 +6,18 @@ import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft } from "lucide-react";
+import { ShieldAlert, User, Phone, ClipboardList, MapPin, ArrowLeft, FileUp, FileText, Trash2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 export default function PatientDashboard() {
   const [isSOSActive, setIsSOSActive] = useState(false);
+  const [reports, setReports] = useState([
+    { id: '1', title: 'Blood Test Results', date: '2024-02-15', type: 'Laboratory' },
+    { id: '2', title: 'Chest X-Ray', date: '2023-11-10', type: 'Radiology' },
+  ]);
 
   const handleSOS = () => {
     setIsSOSActive(true);
@@ -25,6 +29,31 @@ export default function PatientDashboard() {
     // Mock beep sound
     const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
     audio.play().catch(() => {});
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const newReport = {
+        id: Math.random().toString(36).substr(2, 9),
+        title: file.name,
+        date: new Date().toISOString().split('T')[0],
+        type: 'Uploaded'
+      };
+      setReports([newReport, ...reports]);
+      toast({
+        title: "Report Uploaded",
+        description: `${file.name} has been added to your profile.`,
+      });
+    }
+  };
+
+  const deleteReport = (id: string) => {
+    setReports(reports.filter(r => r.id !== id));
+    toast({
+      title: "Report Deleted",
+      description: "The document has been removed.",
+    });
   };
 
   return (
@@ -68,10 +97,11 @@ export default function PatientDashboard() {
       </div>
 
       <Tabs defaultValue="medical" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 rounded-xl">
-          <TabsTrigger value="medical" className="flex gap-2"><ClipboardList className="h-4 w-4" /> Medical Profile</TabsTrigger>
-          <TabsTrigger value="contacts" className="flex gap-2"><Phone className="h-4 w-4" /> Emergency Contacts</TabsTrigger>
-          <TabsTrigger value="location" className="flex gap-2"><MapPin className="h-4 w-4" /> Location Settings</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-4 rounded-xl">
+          <TabsTrigger value="medical" className="flex gap-2 text-xs sm:text-sm"><ClipboardList className="h-4 w-4" /> Profile</TabsTrigger>
+          <TabsTrigger value="reports" className="flex gap-2 text-xs sm:text-sm"><FileText className="h-4 w-4" /> Reports</TabsTrigger>
+          <TabsTrigger value="contacts" className="flex gap-2 text-xs sm:text-sm"><Phone className="h-4 w-4" /> Contacts</TabsTrigger>
+          <TabsTrigger value="location" className="flex gap-2 text-xs sm:text-sm"><MapPin className="h-4 w-4" /> Location</TabsTrigger>
         </TabsList>
         
         <TabsContent value="medical">
@@ -133,6 +163,55 @@ export default function PatientDashboard() {
             <CardFooter>
               <Button className="w-full bg-primary hover:bg-primary/90">Update Medical Profile</Button>
             </CardFooter>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="reports">
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-headline">Medical Reports & Documents</CardTitle>
+              <CardDescription>Upload tests, prescriptions, or imaging reports for emergency responders to access.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid w-full items-center gap-1.5">
+                <Label htmlFor="report-upload" className="cursor-pointer">
+                  <div className="border-2 border-dashed border-muted rounded-lg p-8 flex flex-col items-center justify-center bg-blue-50/20 hover:bg-blue-50/40 transition-colors">
+                    <FileUp className="h-10 w-10 text-primary mb-2" />
+                    <p className="text-sm font-medium">Click to upload medical document</p>
+                    <p className="text-xs text-muted-foreground mt-1">PDF, JPG, PNG (max 10MB)</p>
+                  </div>
+                </Label>
+                <Input id="report-upload" type="file" className="hidden" onChange={handleFileUpload} />
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Recent Documents</h3>
+                {reports.length === 0 ? (
+                  <p className="text-sm text-center py-4 text-muted-foreground">No reports uploaded yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {reports.map((report) => (
+                      <div key={report.id} className="flex items-center justify-between p-3 border rounded-lg bg-white hover:shadow-sm transition-shadow">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-blue-100 rounded-md text-primary">
+                            <FileText className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold">{report.title}</p>
+                            <p className="text-xs text-muted-foreground">{report.type} • {report.date}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => deleteReport(report.id)}>
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </CardContent>
           </Card>
         </TabsContent>
 
