@@ -17,26 +17,34 @@ export default function AmbulanceLogin() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-6">
-      <Card className="max-w-md w-full">
+    <div className="relative min-h-screen flex items-center justify-center p-6 overflow-hidden">
+      {/* Blurred Indian Map Background */}
+      <div 
+        className="absolute inset-0 z-0 bg-cover bg-center scale-110 blur-sm brightness-50"
+        style={{ backgroundImage: "url('https://picsum.photos/seed/india-map-bg/1920/1080')" }}
+      />
+      
+      <Card className="relative z-10 max-w-md w-full bg-white/95 backdrop-blur shadow-2xl border-none rounded-3xl">
         <CardHeader className="text-center">
-          <div className="mx-auto p-4 bg-blue-50 text-primary rounded-full w-fit mb-4">
+          <div className="mx-auto p-4 bg-primary/10 text-primary rounded-full w-fit mb-4">
             <Truck className="h-10 w-10" />
           </div>
-          <CardTitle className="text-2xl font-headline">Ambulance Dispatch</CardTitle>
-          <CardDescription>Enter Vehicle ID and Crew Credentials</CardDescription>
+          <CardTitle className="text-3xl font-black font-headline tracking-tighter">Unit Login</CardTitle>
+          <CardDescription className="font-bold text-slate-500">Secure Dispatch Authentication</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="vehicle-id">Vehicle ID</Label>
-              <Input id="vehicle-id" placeholder="AMB-NYC-405" required />
+              <Label htmlFor="vehicle-id" className="font-bold uppercase text-[10px] tracking-widest text-slate-500">Vehicle ID</Label>
+              <Input id="vehicle-id" placeholder="AMB-DL-XXXX" className="h-12 rounded-xl bg-slate-100 border-none font-bold" required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pin">Crew PIN</Label>
-              <Input id="pin" type="password" placeholder="****" required />
+              <Label htmlFor="pin" className="font-bold uppercase text-[10px] tracking-widest text-slate-500">Crew PIN</Label>
+              <Input id="pin" type="password" placeholder="****" className="h-12 rounded-xl bg-slate-100 border-none font-bold text-2xl" required />
             </div>
-            <Button type="submit" className="w-full bg-primary">Log In to Dispatch</Button>
+            <Button type="submit" className="w-full h-14 bg-primary hover:bg-primary/90 rounded-xl text-lg font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+              Access Dispatch
+            </Button>
           </form>
         </CardContent>
       </Card>

@@ -59,20 +59,20 @@ export default function Home() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl w-full">
         {roles.map((role) => (
           <Link key={role.title} href={role.link} className="group transition-transform active:scale-[0.98]">
-            <Card className={`h-full border-2 ${role.borderColor} ${role.color} hover:shadow-xl transition-all duration-300 overflow-hidden`}>
+            <Card className={`h-full border-2 ${role.borderColor} ${role.color} hover:shadow-xl transition-all duration-300 overflow-hidden rounded-3xl`}>
               <CardHeader className="flex flex-row items-center gap-4 pb-2">
                 <div className="p-3 bg-white rounded-2xl shadow-sm group-hover:scale-110 transition-transform duration-300">
                   {role.icon}
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-bold font-headline">{role.title}</CardTitle>
+                  <CardTitle className="text-xl font-black font-headline tracking-tight">{role.title}</CardTitle>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <CardDescription className="text-slate-600 text-sm leading-relaxed">
+                <CardDescription className="text-slate-600 font-medium text-sm leading-relaxed">
                   {role.description}
                 </CardDescription>
-                <div className="flex items-center text-sm font-bold text-primary group-hover:translate-x-1 transition-transform">
+                <div className="flex items-center text-sm font-black uppercase tracking-widest text-primary group-hover:translate-x-1 transition-transform">
                   Enter Portal <ArrowRight className="ml-2 h-4 w-4" />
                 </div>
               </CardContent>
@@ -81,8 +81,8 @@ export default function Home() {
         ))}
       </div>
 
-      <footer className="mt-16 text-slate-400 text-xs text-center border-t pt-8 w-full max-w-md">
-        <p>&copy; {new Date().getFullYear()} UERS Network. Secure, encrypted, and HIPAA compliant infrastructure.</p>
+      <footer className="mt-16 text-slate-400 text-[10px] font-bold uppercase tracking-widest text-center border-t pt-8 w-full max-w-md">
+        <p>&copy; {new Date().getFullYear()} UERS Network • Secure Infrastructure</p>
       </footer>
     </main>
   );

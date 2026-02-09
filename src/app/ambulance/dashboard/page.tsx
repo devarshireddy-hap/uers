@@ -4,14 +4,14 @@
 import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Navigation, Building2, User, ChevronRight, AlertCircle, Info, Loader2, Activity, Clock } from "lucide-react";
+import { MapPin, Navigation, Building2, User, ChevronRight, AlertCircle, Info, Loader2, Activity, Clock, Heart } from "lucide-react";
 import { useFirestore, useCollection } from "@/firebase";
 import { collection, query, where, limit } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/firestore/use-memo-firebase";
 
 export default function AmbulanceDashboard() {
   const db = useFirestore();
-  const vehicleId = "AMB-DL-9876"; // Updated to Indian context
+  const vehicleId = "AMB-DL-9876";
 
   const activeEmergencyQuery = useMemoFirebase(() => {
     if (!db) return null;
@@ -30,6 +30,7 @@ export default function AmbulanceDashboard() {
     patientId: "John Doe",
     patientAge: 28,
     patientBlood: "O+",
+    patientGender: "Male",
     status: "transporting",
     emergencyType: "heart_attack",
     latitude: 28.6139,
@@ -40,9 +41,10 @@ export default function AmbulanceDashboard() {
 
   const activeCase = (emergencies && emergencies.length > 0) ? {
     ...emergencies[0],
-    patientName: "Rajesh Kumar", // Dummy data extension
+    patientName: "Rajesh Kumar",
     patientAge: 28,
     patientBlood: "O+",
+    patientGender: "Male",
     locationName: "Sector 18, Noida"
   } : dummyCase;
 
@@ -53,19 +55,19 @@ export default function AmbulanceDashboard() {
           <div className="p-2 bg-primary rounded-lg">
             <Navigation className="h-6 w-6" />
           </div>
-          <span className="font-black text-xl font-headline tracking-tighter">Unit: {vehicleId}</span>
+          <span className="font-black text-xl font-headline tracking-tighter">UNIT: {vehicleId}</span>
         </div>
         <Badge status={activeCase?.status} />
       </nav>
 
       <div className="flex-1 flex flex-col lg:flex-row">
-        {/* Navigation Map View */}
+        {/* Navigation Map View - Indian Context */}
         <div className="flex-1 relative bg-slate-200 overflow-hidden">
           <img 
-            src="https://picsum.photos/seed/map-india/1200/800" 
-            alt="India Regional Map" 
-            className="w-full h-full object-cover opacity-80"
-            data-ai-hint="india map"
+            src="https://picsum.photos/seed/india-map/1200/800" 
+            alt="Regional Map" 
+            className="w-full h-full object-cover opacity-90 grayscale-[0.2]"
+            data-ai-hint="india city map"
           />
           <div className="absolute inset-0 bg-blue-900/10 pointer-events-none"></div>
           
@@ -92,7 +94,6 @@ export default function AmbulanceDashboard() {
              </div>
           </div>
 
-          {/* Map Pulse Point */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
             <div className="relative h-12 w-12 flex items-center justify-center">
               <div className="absolute inset-0 bg-primary/20 rounded-full animate-ping"></div>
@@ -103,10 +104,10 @@ export default function AmbulanceDashboard() {
         </div>
 
         {/* Info Sidebar */}
-        <div className="w-full lg:w-[400px] bg-white border-l shadow-2xl p-6 space-y-8 overflow-y-auto">
+        <div className="w-full lg:w-[420px] bg-white border-l shadow-2xl p-6 space-y-8 overflow-y-auto">
           <section className="space-y-4">
              <div className="flex items-center justify-between border-b pb-2">
-               <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest">Active Mission</h2>
+               <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest">Active Patient Profile</h2>
                <span className="text-[10px] font-black text-red-600 uppercase flex items-center gap-1">
                  <Activity className="h-3 w-3" /> Priority 1
                </span>
@@ -115,19 +116,22 @@ export default function AmbulanceDashboard() {
                <CardContent className="p-6 space-y-6">
                   <div className="flex justify-between items-start">
                     <div className="space-y-1">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Patient Details</p>
-                      <p className="text-2xl font-black">{activeCase.patientName}</p>
-                      <div className="flex gap-2">
-                        <Badge variant="outline" className="bg-white/10 text-white border-none text-[10px] font-black">{activeCase.patientAge} YRS</Badge>
-                        <Badge variant="outline" className="bg-red-500/20 text-red-400 border-none text-[10px] font-black">BLOOD: {activeCase.patientBlood}</Badge>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Identification</p>
+                      <p className="text-3xl font-black">{activeCase.patientName}</p>
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        <span className="bg-white/10 px-3 py-1 rounded-full text-[10px] font-black">{activeCase.patientAge} YRS</span>
+                        <span className="bg-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase">{activeCase.patientGender}</span>
+                        <span className="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-[10px] font-black">BLOOD: {activeCase.patientBlood}</span>
                       </div>
                     </div>
                     <User className="h-10 w-10 text-slate-400" />
                   </div>
                   
                   <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Condition</p>
-                    <p className="text-lg font-black uppercase text-red-400">{activeCase.emergencyType?.replace("_", " ")}</p>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Diagnosed Context</p>
+                    <p className="text-lg font-black uppercase text-red-400">
+                      {activeCase.emergencyType === 'heart_attack' ? 'Heart Related' : activeCase.emergencyType?.replace("_", " ")}
+                    </p>
                   </div>
                </CardContent>
              </Card>
@@ -135,26 +139,22 @@ export default function AmbulanceDashboard() {
 
           <section className="space-y-4">
             <h2 className="text-xs font-black text-muted-foreground uppercase tracking-widest border-b pb-2">Target Facility</h2>
-            <Card className="border-none bg-slate-100 rounded-3xl">
-              <CardContent className="p-6 space-y-4">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-white rounded-2xl shadow-sm text-primary">
-                    <Building2 className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-black">AIIMS - Delhi</p>
-                    <p className="text-[10px] text-muted-foreground italic tracking-tight">Ansari Nagar, New Delhi</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-3xl">
+              <div className="p-4 bg-white rounded-2xl shadow-sm text-primary">
+                <Building2 className="h-7 w-7" />
+              </div>
+              <div>
+                <p className="text-lg font-black text-slate-900">AIIMS - New Delhi</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-tight">Ansari Nagar, New Delhi</p>
+              </div>
+            </div>
           </section>
 
           <div className="pt-6 flex flex-col gap-3">
-             <Button className="h-16 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+             <Button className="h-16 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black uppercase tracking-widest shadow-lg shadow-primary/20 transition-all active:scale-95">
                Arrived at Location
              </Button>
-             <Button variant="outline" className="h-16 border-2 border-slate-200 hover:bg-slate-50 text-slate-900 rounded-2xl font-black uppercase tracking-widest">
+             <Button variant="outline" className="h-16 border-2 border-slate-200 hover:bg-slate-50 text-slate-900 rounded-2xl font-black uppercase tracking-widest transition-all active:scale-95">
                Handover Completed
              </Button>
           </div>
