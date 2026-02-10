@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hospital Registry & Finder</title>
+  <meta charset="utf-8" />
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 20px; }
+    h1 { color: #0d47a1; text-align: center; }
+    button { padding: 10px 14px; background: #0d47a1; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 5px 0; }
+    input { width: 100%; padding: 8px; margin: 6px 0; }
+    .card { background: white; padding: 16px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 15px; }
+    .hidden { display: none; }
+    .hospital-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+    .form-group { margin-bottom: 10px; }
+    .nearest-list { margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+<h1>🏛️ All India Hospital Registry System</h1>
+
+<!-- 🚨 Incoming Emergency -->
+<div class="card">
+  <h2>🚨 Incoming Emergency</h2>
+  <p id="coords">No emergency yet</p>
+  <a id="pdf" target="_blank"></a>
+  <p id="assigned"></p>
+</div>
+
+<!-- Add Hospital -->
+<div class="card">
+  <h2>➕ Register Hospital</h2>
+  <div class="form-group">
+    <input type="text" id="hospitalName" placeholder="Hospital Name">
+  </div>
+  <div class="form-group">
+    <input type="number" id="hospitalLat" placeholder="Latitude" step="any">
+  </div>
+  <div class="form-group">
+    <input type="number" id="hospitalLng" placeholder="Longitude" step="any">
+  </div>
+  <button onclick="addHospital()">Add Hospital</button>
+</div>
+
+<!-- Find Nearest -->
+<div class="card">
+  <h2>🔎 Find Nearest Hospitals</h2>
+  <div class="form-group">
+    <input type="number" id="searchLat" placeholder="Your Latitude" step="any">
+  </div>
+  <div class="form-group">
+    <input type="number" id="searchLng" placeholder="Your Longitude" step="any">
+  </div>
+  <button onclick="findNearest()">Search</button>
+  <div id="nearestHospitals" class="nearest-list"></div>
+</div>
+
+<h2>Registered Hospitals</h2>
+<div id="hospitalList" class="hospital-grid"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const SERVER = "http://172.18.232.149:3000";
+let alreadyAssigned = false;
+
+/* ================= HOSPITAL REGISTRY ================= */
+let hospitals = [
+  { name: "AIIMS Delhi", lat: 28.5672, lng: 77.2100 },
+  { name: "Apollo Hospital", lat: 13.0674, lng: 80.2517 },
+  { name: "Fortis Hospital", lat: 12.8893, lng: 77.6033 },
+  { name: "KEM Hospital", lat: 19.0033, lng: 72.8424 }
+];
+
+/* ================= DISTANCE CALC ================= */
+function distance(lat1, lon1, lat2, lon2) {
+  const R = 6371; // km
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat/2)**2 +
+    Math.cos(lat1*Math.PI/180) *
+    Math.cos(lat2*Math.PI/180) *
+    Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+/* ================= ADD HOSPITAL ================= */
+function addHospital() {
+  const name = document.getElementById("hospitalName").value.trim();
+  const lat = parseFloat(document.getElementById("hospitalLat").value);
+  const lng = parseFloat(document.getElementById("hospitalLng").value);
+
+  if (!name || isNaN(lat) || isNaN(lng)) {
+    alert("Please enter valid hospital details!");
+    return;
+  }
+
+  const hospital = { name, lat, lng };
+  hospitals.push(hospital);
+  renderHospitals();
+  alert(`${name} added successfully!`);
+
+  // Clear inputs
+  document.getElementById("hospitalName").value = "";
+  document.getElementById("hospitalLat").value = "";
+  document.getElementById("hospitalLng").value = "";
+}
+
+/* ================= FIND NEAREST ================= */
+function findNearest() {
+  const lat = parseFloat(document.getElementById("searchLat").value);
+  const lng = parseFloat(document.getElementById("searchLng").value);
+
+  if (isNaN(lat) || isNaN(lng)) {
+    alert("Enter valid coordinates!");
+    return;
+  }
+
+  const sorted = hospitals
+    .map(h => ({ ...h, d: distance(lat, lng, h.lat, h.lng) }))
+    .sort((a, b) => a.d - b.d);
+
+  const listDiv = document.getElementById("nearestHospitals");
+  listDiv.innerHTML = "<strong>Nearest Hospitals:</strong><br>";
+  sorted.forEach(h => {
+    listDiv.innerHTML += `${h.name} - ${h.d.toFixed(2)} km<br>`;
+  });
+}
+
+/* ================= FETCH EMERGENCY ================= */
+async function loadEmergencyFromServer() {
+  if (alreadyAssigned) return;
+
+  try {
+    const res = await fetch(`${SERVER}/api/emergency`);
+    if (!res.ok) return;
+
+    const data = await res.json();
+    console.log("📡 Emergency data:", data);
+
+    if (!data || !data.patientLat || !data.patientLng) {
+      document.getElementById("coords").innerText = "No emergency yet";
+      return;
+    }
+
+    const lat = Number(data.patientLat);
+    const lng = Number(data.patientLng);
+    const pdfUrl = `${SERVER}/uploads/${data.reportPDF}`;
+
+    document.getElementById("coords").innerText =
+      `Lat: ${lat}, Lng: ${lng}`;
+
+    const pdf = document.getElementById("pdf");
+    pdf.href = pdfUrl;
+    pdf.innerText = "📄 View Medical Report";
+
+    // ✅ Assign nearest hospital to server
+    await assignNearestHospital(lat, lng, pdfUrl);
+
+  } catch (err) {
+    console.error("❌ Failed to load emergency", err);
+  }
+}
+
+/* ================= ASSIGN ================= */
+async function assignNearestHospital(lat, lng, pdfUrl) {
+  alreadyAssigned = true;
+
+  // Find nearest hospital
+  const nearest = hospitals
+    .map(h => ({ ...h, d: distance(lat, lng, h.lat, h.lng) }))
+    .sort((a, b) => a.d - b.d)[0];
+
+  document.getElementById("assigned").innerText =
+    `Assigned to: ${nearest.name}`;
+
+  const emergency = {
+    patientLat: lat,
+    patientLng: lng,
+    reportPDF: pdfUrl,
+    assignedHospital: nearest.name,
+    status: "PENDING"
+  };
+
+  sessionStorage.setItem("hospitalCase", JSON.stringify(emergency));
+
+  // ✅ Send assignment to server
+  try {
+    await fetch(`${SERVER}/api/emergency/assign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(emergency)
+    });
+    console.log("✅ Emergency assigned to nearest hospital on server");
+  } catch (err) {
+    console.error("❌ Failed to assign emergency on server", err);
+  }
+}
+
+/* ================= RENDER ================= */
+function renderHospitals() {
+  const list = document.getElementById("hospitalList");
+  list.innerHTML = "";
+  hospitals.forEach(h => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `<strong>${h.name}</strong><br>Lat: ${h.lat}, Lng: ${h.lng}`;
+    list.appendChild(div);
+  });
+}
+
+renderHospitals();
+
+/* ================= AUTO POLL ================= */
+setInterval(loadEmergencyFromServer, 3000);
+</script>
+
+</body>
+</html>

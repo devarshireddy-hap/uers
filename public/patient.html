@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>🚨 Patient Emergency Trigger</h2>
+
+<input id="latInput" placeholder="Patient Latitude">
+<input id="lngInput" placeholder="Patient Longitude">
+<input type="file" id="report">
+
+<button onclick="sendEmergency()">Send Emergency</button>
+
+<script>
+  function sendEmergency() {
+  const lat = document.getElementById("latInput").value;
+  const lng = document.getElementById("lngInput").value;
+
+  fetch("/api/emergency", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lat, lng })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert(
+      "Emergency sent.\nAssigned hospital: " +
+      data.assignedHospital +
+      "\nPlease wait."
+    );
+  });
+}
+
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    sessionStorage.setItem("patientLat", lat);
+    sessionStorage.setItem("patientLng", lng);
+    sessionStorage.setItem("patientPDF", reader.result);
+
+    window.location.href = "index.html"; // registry
+  };
+
+  reader.readAsDataURL(file);
+}
+</script>
+</body>
+</html>

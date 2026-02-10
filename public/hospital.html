@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>UERS – Unified Emergency Response System</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f4f7fb;
+      color: #333;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(90deg, #0d47a1, #1976d2);
+      color: white;
+      padding: 25px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 1px;
+    }
+
+    .header p {
+      margin-top: 6px;
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 30px;
+    }
+
+    /* CARD */
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    /* LOGIN */
+    select, input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 14px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #0d47a1;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #08306b;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* DASHBOARD */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      background: #e3f2fd;
+      color: #0d47a1;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    /* EMERGENCY CARDS */
+    .emergency-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .emergency-card {
+      border-left: 6px solid #d32f2f;
+    }
+
+    .emergency-card h3 {
+      margin-top: 0;
+      color: #d32f2f;
+    }
+
+    .actions button {
+      margin-top: 10px;
+    }
+
+    .accept { background: #2e7d32; }
+    .reject { background: #c62828; }
+
+    .accept:hover { background: #1b5e20; }
+    .reject:hover { background: #8e0000; }
+
+    .empty {
+      text-align: center;
+      padding: 60px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- 🔷 HEADER -->
+<div class="header">
+  <h1>UERS</h1>
+  <p>Unified Emergency Response System</p>
+</div>
+
+<div class="container">
+
+  <!-- 🔐 LOGIN -->
+  <div class="card" id="loginBox">
+    <h2>Hospital Login</h2>
+    <p>Login to check incoming emergency cases assigned to your hospital.</p>
+
+    <select id="hospitalSelect">
+      <option value="">Select Hospital</option>
+      <option>AIIMS Delhi</option>
+      <option>Apollo Hospital</option>
+      <option>Fortis Hospital</option>
+      <option>KEM Hospital</option>
+    </select>
+
+    <input type="password" placeholder="Access Code" />
+
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- 🚨 DASHBOARD -->
+  <div id="dashboard" class="hidden">
+
+    <div class="dashboard-header">
+      <h2 id="hospitalName"></h2>
+      <span class="badge">Live Monitoring</span>
+    </div>
+
+    <h3>Incoming Emergencies</h3>
+    <div id="emergencyArea"></div>
+
+  </div>
+
+</div>
+
+<script>
+let hospitalNameSelected = "";
+
+/* LOGIN */
+function login() {
+  const hospital = document.getElementById("hospitalSelect").value;
+  if (!hospital) return alert("Select hospital");
+
+  hospitalNameSelected = hospital;
+  document.getElementById("hospitalName").innerText = hospital;
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  loadEmergencies();
+}
+
+/* LOAD EMERGENCY */
+async function loadEmergencies() {
+  const area = document.getElementById("emergencyArea");
+
+  try {
+    const res = await fetch("http://172.18.232.149:3000/api/emergency");
+    const data = await res.json();
+
+    if (!data || data.message) {
+      area.innerHTML = `
+        <div class="card empty">
+          <h3>No emergencies at the moment</h3>
+          <p>You will see new cases here once assigned.</p>
+        </div>`;
+      return;
+    }
+
+    // Show as card
+    area.innerHTML = `
+      <div class="card emergency-card">
+        <h3>🚨 Emergency Case</h3>
+        <p><strong>Patient Location</strong><br>
+        Lat: ${data.patientLat}<br>
+        Lng: ${data.patientLng}</p>
+
+        <p><strong>Reported At:</strong><br>
+        ${new Date(data.time).toLocaleString()}</p>
+
+        <div class="actions">
+          <button onclick="downloadPDF('${data.reportPDF}')">⬇ Medical Report</button>
+          <button class="accept" onclick="accept()">Accept</button>
+          <button class="reject" onclick="reject()">Reject</button>
+        </div>
+      </div>
+    `;
+
+  } catch (err) {
+    console.error(err);
+    area.innerHTML = "<p>Error loading emergencies</p>";
+  }
+}
+
+function downloadPDF(file) {
+  if (!file) return alert("No medical report attached");
+  window.open(`http://172.18.232.149:3000/uploads/${file}`, "_blank");
+}
+
+function accept() {
+  alert("Emergency accepted. Ambulance and registry notified.");
+}
+
+function reject() {
+  alert("Emergency rejected. Registry will reassign.");
+}
+</script>
+
+</body>
+</html>
