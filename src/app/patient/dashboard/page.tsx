@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { useFirestore } from '@/firebase';
 import { triggerSOS } from '@/lib/sos';
 
 export default function PatientDashboard() {
+  const [_isPending, startTransition] = useTransition();
   const db = useFirestore();
   const router = useRouter();
   const [isSOSActive, setIsSOSActive] = useState(false);
@@ -38,7 +39,6 @@ export default function PatientDashboard() {
 
   const handleSOSClick = () => {
     setIsSOSActive(true);
-    triggerSOS(db, patientId, 28.6139, 77.2090, 'other');
     
     toast({
       title: "SOS ALERT SENT",
@@ -49,10 +49,13 @@ export default function PatientDashboard() {
     const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
     audio.play().catch(() => {});
 
-    // Promptly redirect to guidance page
-    setTimeout(() => {
-      router.push(`/patient/guidance`);
-    }, 800);
+    // Navigate immediately
+    router.push(`/patient/guidance?type=other`);
+
+    // Send SOS in background
+    triggerSOS(db, patientId, 28.6139, 77.2090, 'other').finally(() => {
+      setIsSOSActive(false);
+    });
   };
 
   const handleAddContact = () => {

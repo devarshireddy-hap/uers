@@ -2,18 +2,64 @@
 
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { User, ArrowLeft } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useFirestore } from '@/firebase';
+import { addPatient } from '@/lib/seed-initialization';
+import type { PatientRecord } from '@/lib/types';
 
 export default function PatientRegistration() {
   const router = useRouter();
+  const db = useFirestore();
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push('/patient/dashboard');
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const patientId = `patient-${Date.now()}`;
+
+    const patientData: PatientRecord = {
+      id: patientId,
+      firstName: formData.get('firstname') as string,
+      lastName: formData.get('lastname') as string,
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string,
+      bloodGroup: formData.get('bloodgroup') as string,
+      address: '',
+      emergencyContacts: [],
+      autoShareLocation: true,
+      status: 'verified',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const success = await addPatient(db, patientData);
+      if (success) {
+        toast({
+          title: "Registration Successful!",
+          description: "Patient account created. Welcome to UERS!",
+        });
+        router.push('/patient/dashboard');
+      } else {
+        throw new Error('Failed to register patient');
+      }
+    } catch (error) {
+      toast({
+        title: "Registration Failed",
+        description: error instanceof Error ? error.message : "An error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

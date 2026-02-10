@@ -2,19 +2,66 @@
 
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Building2, ArrowLeft } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useFirestore } from '@/firebase';
+import { addHospital } from '@/lib/seed-initialization';
+import type { HospitalFacility } from '@/lib/types';
 
 export default function HospitalRegistration() {
   const router = useRouter();
+  const db = useFirestore();
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push('/hospital/dashboard');
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const hospitalId = `hospital-${Date.now()}`;
+    
+    const hospitalData: HospitalFacility = {
+      id: hospitalId,
+      name: formData.get('hospitalName') as string,
+      hospitalCode: formData.get('hospitalCode') as string,
+      email: formData.get('email') as string,
+      emergencyContact: formData.get('phone') as string,
+      branch: (formData.get('branch') as 'central' | 'north' | 'east') || 'central',
+      address: formData.get('hospitalName') as string,
+      erBeds: { total: 50, occupied: 0, available: 50 },
+      ambulances: [],
+      staff: [],
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const success = await addHospital(db, hospitalData);
+      if (success) {
+        toast({
+          title: "Registration Successful!",
+          description: "Hospital registered successfully. Welcome to UERS!",
+        });
+        router.push('/hospital/dashboard');
+      } else {
+        throw new Error('Failed to register hospital');
+      }
+    } catch (error) {
+      toast({
+        title: "Registration Failed",
+        description: error instanceof Error ? error.message : "An error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

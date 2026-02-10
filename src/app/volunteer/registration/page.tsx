@@ -8,18 +8,78 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Heart, FileUp, ShieldCheck, ArrowLeft } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useFirestore } from '@/firebase';
+import { addVolunteer } from '@/lib/seed-initialization';
+import type { VolunteerResponder } from '@/lib/types';
 
 export default function VolunteerRegistration() {
   const router = useRouter();
+  const db = useFirestore();
   const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [registrationData, setRegistrationData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    password: '',
+  });
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
+    const formData = new FormData(e.currentTarget);
+    setRegistrationData({
+      firstName: formData.get('firstname') as string,
+      lastName: formData.get('lastname') as string,
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string,
+      password: formData.get('password') as string,
+    });
     setStep(2);
   };
 
-  const handleVerify = () => {
-    router.push('/volunteer/dashboard');
+  const handleVerify = async () => {
+    setLoading(true);
+    const volunteerId = `vol-${Date.now()}`;
+
+    const volunteerData: VolunteerResponder = {
+      id: volunteerId,
+      firstName: registrationData.firstName,
+      lastName: registrationData.lastName,
+      email: registrationData.email,
+      phone: registrationData.phone,
+      certificationType: 'Pending Verification',
+      verificationStatus: 'pending',
+      availabilityRadius: 5,
+      responsesCompleted: 0,
+      rating: 0,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const success = await addVolunteer(db, volunteerData);
+      if (success) {
+        toast({
+          title: "Registration Successful!",
+          description: "Volunteer registered. Your certificate is pending verification.",
+        });
+        router.push('/volunteer/dashboard');
+      } else {
+        throw new Error('Failed to register volunteer');
+      }
+    } catch (error) {
+      toast({
+        title: "Registration Failed",
+        description: error instanceof Error ? error.message : "An error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const triggerFileUpload = () => {
@@ -30,6 +90,7 @@ export default function VolunteerRegistration() {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
         console.log("File selected:", file.name);
+        toast({ title: "Certificate Uploaded", description: `File: ${file.name}` });
       }
     };
     input.click();

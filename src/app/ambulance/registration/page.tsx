@@ -2,18 +2,63 @@
 
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Truck, ArrowLeft } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import { useFirestore } from '@/firebase';
+import { addAmbulance } from '@/lib/seed-initialization';
+import type { AmbulanceUnit } from '@/lib/types';
 
 export default function AmbulanceRegistration() {
   const router = useRouter();
+  const db = useFirestore();
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push('/ambulance/dashboard');
+    setLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const ambulanceId = `amb-${Date.now()}`;
+
+    const ambulanceData: AmbulanceUnit = {
+      id: ambulanceId,
+      vehicleId: formData.get('vehicleId') as string,
+      driverName: formData.get('driverName') as string,
+      operatorName: formData.get('operatorName') as string,
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string,
+      crewPin: formData.get('pin') as string,
+      status: 'active',
+      totalEmergenciesHandled: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    try {
+      const success = await addAmbulance(db, ambulanceData);
+      if (success) {
+        toast({
+          title: "Registration Successful!",
+          description: "Ambulance unit registered successfully. Welcome to UERS!",
+        });
+        router.push('/ambulance/dashboard');
+      } else {
+        throw new Error('Failed to register ambulance');
+      }
+    } catch (error) {
+      toast({
+        title: "Registration Failed",
+        description: error instanceof Error ? error.message : "An error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

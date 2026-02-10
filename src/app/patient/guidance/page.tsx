@@ -136,6 +136,8 @@ export default function FirstAidGuidance() {
             </ul>
           </CardContent>
         </Card>
+
+        <h2 className="text-lg font-headline uppercase tracking-wider font-black mt-6">First Aid Guidance</h2>
         
         <div className="grid grid-cols-2 gap-4">
           {Object.entries(allGuides).filter(([key]) => key !== type && key !== 'other').slice(0, 4).map(([key, g]) => (

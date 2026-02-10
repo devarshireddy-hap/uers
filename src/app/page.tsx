@@ -8,10 +8,10 @@ import { User, Heart, Truck, Building2, ShieldAlert, ArrowRight } from "lucide-r
 export default function Home() {
   const roles = [
     {
-      title: "Patient Portal",
+      title: "User Portal",
       description: "Send SOS alerts and manage your medical profile",
       icon: <User className="h-8 w-8 text-red-500" />,
-      link: "/patient/login",
+      link: "/user/login",
       color: "bg-red-50",
       borderColor: "border-red-100",
     },

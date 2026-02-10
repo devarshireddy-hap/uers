@@ -106,10 +106,7 @@ export default function VolunteerDashboard() {
         </header>
 
         <div className="grid grid-cols-1 gap-8">
-          {loading && emergencies === null ? (
-            <div className="flex justify-center p-12"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
-          ) : (
-            displayEmergencies.map((emergency) => (
+          {displayEmergencies.map((emergency) => (
               <Card key={emergency.id} className="border-none shadow-xl rounded-[32px] overflow-hidden bg-white hover:shadow-2xl transition-all duration-300">
                 <CardContent className="p-0">
                   <div className="flex flex-col lg:flex-row">
@@ -187,8 +184,7 @@ export default function VolunteerDashboard() {
                   </div>
                 </CardContent>
               </Card>
-            ))
-          )}
+            ))}
         </div>
       </main>
 

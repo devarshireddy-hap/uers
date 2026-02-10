@@ -96,10 +96,7 @@ export default function HospitalDashboard() {
             <Badge variant="outline" className="text-[10px] tracking-widest font-black uppercase">Real-Time Sync</Badge>
           </div>
           <Card className="overflow-hidden border-none shadow-xl">
-            {loading && !incomingCases ? (
-              <div className="flex justify-center p-20"><Loader2 className="animate-spin text-primary" /></div>
-            ) : (
-              <Table>
+            <Table>
                 <TableHeader className="bg-slate-900">
                   <TableRow className="hover:bg-slate-900 border-none">
                     <TableHead className="text-slate-400 uppercase font-black text-[10px]">Ambulance ID</TableHead>
@@ -136,7 +133,6 @@ export default function HospitalDashboard() {
                   ))}
                 </TableBody>
               </Table>
-            )}
           </Card>
         </section>
 
