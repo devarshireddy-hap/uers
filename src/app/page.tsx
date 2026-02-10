@@ -11,7 +11,7 @@ export default function Home() {
       title: "Patient Portal",
       description: "Send SOS alerts and manage your medical profile",
       icon: <User className="h-8 w-8 text-red-500" />,
-      link: "/patient",
+      link: "/patient/login",
       color: "bg-red-50",
       borderColor: "border-red-100",
     },
